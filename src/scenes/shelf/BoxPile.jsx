@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useLayoutEffect, useRef } from "react";
 import { playMeow } from "../../audio/sounds.js";
 
 // 골판지 택배 상자 — 정면에서 본 납작한 2D 일러스트 (윗뚜껑 띠 + 가운데 테이프 + 인쇄 마크)
@@ -91,7 +91,7 @@ export function BoxPile() {
   const W = B.w, H = B.h + T.h + CAT;
   const ref = useRef(null);
   const [scale, setScale] = useState(1);
-  useEffect(() => {
+  useLayoutEffect(() => { // 첫 페인트 전에 배율을 맞춰 상자가 줄어드는 프레임이 보이지 않게
     const el = ref.current; if (!el) return;
     const fit = () => setScale(Math.max(.45, Math.min(1, (el.clientHeight + padBottom - padTop) / H)));
     fit();

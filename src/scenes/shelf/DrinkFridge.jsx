@@ -137,7 +137,7 @@ export function DrinkFridge() {
       </div>
       {/* 본체: 내부 + 유리문 */}
       <div style={{ position: "relative", flex: 1, minHeight: 0, margin: "0 8px", overflow: "hidden" }}>
-        <div ref={innerRef} onClick={() => { if (anyOpen) { playFridge(); setOpen(false); } }} style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #F3FAFF, #DCEBF4)", boxShadow: "inset 0 0 40px rgba(120,170,200,.35)", display: "flex", flexDirection: "column", overflow: "hidden", cursor: anyOpen ? "pointer" : "default" }}>
+        <div ref={innerRef} onClick={() => { if (anyOpen) { playFridge(); setOpen(false); } }} style={{ position: "absolute", inset: 0, visibility: iw ? "visible" : "hidden", background: "linear-gradient(180deg, #F3FAFF, #DCEBF4)", boxShadow: "inset 0 0 40px rgba(120,170,200,.35)", display: "flex", flexDirection: "column", overflow: "hidden", cursor: anyOpen ? "pointer" : "default" }}>
           {/* 내부 LED 천장 */}
           <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 6, background: "#fff", boxShadow: "0 0 24px 10px rgba(255,255,255,.95)", zIndex: 2 }} />
           {rows}

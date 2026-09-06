@@ -92,7 +92,8 @@ export default function Shelf({ onOpen }) {
           {/* end panels (gondola uprights) */}
           <div style={{ position: "absolute", top: 12, bottom: 0, left: 6, width: 12, background: "linear-gradient(90deg, #9AA5A1, #E8EDEB 45%, #B7C0BC)", borderRadius: "3px 3px 0 0", zIndex: 5 }} />
           <div style={{ position: "absolute", top: 12, bottom: 0, right: 6, width: 12, background: "linear-gradient(90deg, #B7C0BC, #E8EDEB 55%, #9AA5A1)", borderRadius: "3px 3px 0 0", zIndex: 5 }} />
-          <div style={{ position: "relative" }}>{tierRows}</div>
+          {/* 폭을 재기 전 첫 프레임은 숨겨서 개수가 바뀌며 튀는 걸 막는다 */}
+          <div style={{ position: "relative", visibility: gw ? "visible" : "hidden" }}>{tierRows}</div>
         </div>
         {/* right: drink fridge */}
         <div style={{ position: "relative", zIndex: 2, padding: "22px 22px 0 6px", display: "flex", flexDirection: "column", minWidth: 0 }}>

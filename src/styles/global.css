@@ -52,13 +52,10 @@
 .bisBody.bake { animation: bisBake .9s cubic-bezier(.3,.8,.3,1) both; }
 .bisLayer { position: absolute; inset: 0; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; transition: background .5s; }
 .bisFace { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: filter .5s; pointer-events: none; }
-/* 온보딩(Welcome) — 조명 깜빡임, 말풍선 팝, 카드 세우기, 안으로 걸어 들어가기 */
-@keyframes welcomeLight { 0% { opacity: 0 } 35% { opacity: 1 } 50% { opacity: .25 } 65%, 100% { opacity: 1 } }
-@keyframes welcomeDim { to { opacity: 0 } }
+/* 온보딩(Welcome) — 말풍선 팝, 카드 세우기, 안으로 걸어 들어가기 */
 @keyframes welcomePop { 0% { opacity: 0; transform: scale(.6) translateY(12px) } 70% { opacity: 1; transform: scale(1.06) } 100% { opacity: 1; transform: scale(1) } }
 @keyframes welcomeUp { from { opacity: 0; transform: translateY(30px) rotate(var(--r, 0deg)) } to { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)) } }
-@keyframes welcomeOut { to { opacity: 0; transform: scale(1.12) } }
-.scene { animation: fadeIn .45s ease-out both; }
+@keyframes welcomeOut { to { transform: scale(1.06) } }
 .fridgeDoor { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transition: transform .85s cubic-bezier(.4,0,.2,1); cursor: pointer; }
 .fridgeDoor:hover .fridgeHandle { background: linear-gradient(90deg, #C9D1CE, #FFFFFF 50%, #C9D1CE); }
 .stickBtn { cursor: grab; transition: transform .18s; display: block; background: none; border: 0; padding: 0; touch-action: none; }
