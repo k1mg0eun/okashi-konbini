@@ -95,9 +95,6 @@ const GLOBAL_CSS = `
   .scene { animation: fadeIn .45s ease-out both; }
   .fridgeDoor { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transition: transform .85s cubic-bezier(.4,0,.2,1); cursor: pointer; }
   .fridgeDoor:hover .fridgeHandle { background: linear-gradient(90deg, #C9D1CE, #FFFFFF 50%, #C9D1CE); }
-  .tierScroll { scrollbar-width: none; -webkit-overflow-scrolling: touch; cursor: grab; }
-  .tierScroll:active { cursor: grabbing; }
-  .tierScroll::-webkit-scrollbar { display: none; }
   .stickBtn { cursor: grab; transition: transform .18s; display: block; background: none; border: 0; padding: 0; touch-action: none; }
   .stickBtn:active { cursor: grabbing; }
   .stickBtn:hover, .stickBtn:focus-visible { transform: translateY(-22px); outline: none; }
@@ -127,69 +124,48 @@ function TopBar({ onBack }) {
 // ═════════════════════════════════════════════════════════════
 function Shelf({ onOpen }) {
   const [opening, setOpening] = useState(null);
-  const [lift, setLift] = useState(null); // { ti, x } — tier temporarily un-clipped while its package opens
-  const rowRefs = useRef([]);
-  const desktop = useMedia("(min-width: 900px)");
+  const [lift, setLift] = useState(null); // 포장이 열리는 동안 잠시 클리핑을 푸는 선반 단 번호
   const gondolaRef = useRef(null);
   const { w: gw, h: gh } = useSize(gondolaRef);
 
-  // 마우스 드래그로 선반 밀기 (터치 스크롤은 브라우저가 기본 제공)
-  const dragRef = useRef(null);    // 드래그 중인 선반 정보 { el, x, left }
-  const draggedRef = useRef(false); // 방금 동작이 드래그였으면 클릭(open)을 무시
-  useEffect(() => {
-    function move(e) {
-      const d = dragRef.current;
-      if (!d) return;
-      const dx = e.clientX - d.x;
-      if (Math.abs(dx) > 5) draggedRef.current = true;
-      d.el.scrollLeft = d.left - dx;
-    }
-    function up() { dragRef.current = null; }
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
-    return () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
-  }, []);
-
   function open(key, uid, ti) {
-    if (draggedRef.current) return;
     playCrunch();
-    const el = rowRefs.current[ti];
-    if (el) setLift({ ti, x: el.scrollLeft });
+    setLift(ti);
     setOpening(uid || key);
     setTimeout(() => onOpen(key), OPEN_IMG[key] ? 1000 : 650);
   }
 
-  // one product per shelf, repeated along the whole rail
+  // one product per shelf — n 은 폭을 재기 전(첫 렌더) 초기 개수
   const base = [
     { h: 136, n: 9, span: 3, real: "potato", price: 205, kind: "cup" },
     { h: 128, n: 6, span: 2, real: "mushroom", price: 284, kind: "mbox" },
     { h: 184, n: 6, span: 2, real: "animals", price: 178, kind: "abox" },
   ];
-  // 데스크톱: 세로로는 3단이 한 화면에 들어오게 스케일, 가로로는 폭에 맞춰 개수를 채운다
+  // 세로로는 3단이 한 화면에 들어오게 스케일, 가로로는 폭에 맞춰 개수를 채운다
   const RAIL = 12 + 50 + 22;                       // 선반 립 + 가격표 레일 + 하단 그늘 (단당 고정 높이)
-  const S = desktop && gh ? Math.min(1.6, Math.max(1, (gh - RAIL * base.length - 24) / base.reduce((a, t) => a + t.h, 0))) : 1;
+  const S = gh ? Math.min(1.6, Math.max(1, (gh - RAIL * base.length - 24) / base.reduce((a, t) => a + t.h, 0))) : 1;
   const tiers = base.map((t) => {
     const pw = PKG_W[t.kind] * S;
     const inner = gw - 12;                          // 좌우 여백(6px×2) 제외한 선반 가용 폭
-    // 데스크톱은 스크롤 없이 폭에 들어가는 개수만 진열한다
-    const n = desktop && gw ? Math.max(1, Math.floor((inner + 3) / (pw + 3))) : t.n;
+    // 스크롤 없이 폭에 들어가는 개수만 진열한다
+    const n = gw ? Math.max(1, Math.floor((inner + 3) / (pw + 3))) : t.n;
     // 남는 폭은 과자 사이 간격으로 균등 분배 (가격표 레일도 같은 간격을 쓴다)
-    const g = desktop && gw && n > 1 ? Math.max(3, Math.min(48, Math.floor((inner - n * pw) / (n - 1)))) : 3;
+    const g = gw && n > 1 ? Math.max(3, Math.min(48, Math.floor((inner - n * pw) / (n - 1)))) : 3;
     return { ...t, h: Math.round(t.h * S), pw, n, g };
   });
 
   const tierRows = tiers.map((t, ti) => (
-    <div key={ti} ref={(el) => (rowRefs.current[ti] = el)} className={desktop ? undefined : "tierScroll"} onMouseDown={desktop ? undefined : (e) => { draggedRef.current = false; dragRef.current = { el: e.currentTarget, x: e.clientX, left: e.currentTarget.scrollLeft }; e.preventDefault(); }} style={{ position: "relative", overflowX: lift?.ti === ti ? "visible" : desktop ? "hidden" : "auto", overflowY: lift?.ti === ti ? "visible" : "hidden", zIndex: lift?.ti === ti ? 20 : 1 }}>
-      <div style={{ display: "inline-flex", flexDirection: "column", minWidth: "100%", transform: lift?.ti === ti ? `translateX(${-lift.x}px)` : "none" }}>
+    <div key={ti} style={{ position: "relative", overflow: lift === ti ? "visible" : "hidden", zIndex: lift === ti ? 20 : 1 }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
         {/* products */}
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "safe center", gap: t.g, height: t.h, padding: `0 ${desktop ? 6 : Math.max(6, t.g)}px` }}>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "safe center", gap: t.g, height: t.h, padding: "0 6px" }}>
           {Array.from({ length: t.n }).map((_, f) => (
             <RealPackage key={f} item={{ kind: t.kind, key: t.real }} h={t.h - 14} scale={S} active={opening === `${ti}-${f}`} onClick={() => open(t.real, `${ti}-${f}`, ti)} />
           ))}
         </div>
         {/* shelf lip + price rail */}
         <div style={{ height: 12, background: "linear-gradient(180deg, #FFFFFF, #E3E8E6)", boxShadow: "0 3px 0 #C5CDCA" }} />
-        <div style={{ display: "flex", justifyContent: "safe center", gap: t.g, height: 50, padding: `0 ${desktop ? 6 : Math.max(6, t.g)}px`, background: "#EEF1F0", borderBottom: `5px solid ${FM.green}` }}>
+        <div style={{ display: "flex", justifyContent: "safe center", gap: t.g, height: 50, padding: "0 6px", background: "#EEF1F0", borderBottom: `5px solid ${FM.green}` }}>
           {(() => {
             const span = t.span || 1;                       // facings per price tag
             const tags = Math.ceil(t.n / span);
@@ -210,28 +186,17 @@ function Shelf({ onOpen }) {
 
   const pegboard = <div style={{ position: "absolute", inset: "0", backgroundImage: "radial-gradient(#D7DEDB 1.4px, transparent 1.8px)", backgroundSize: "18px 18px", zIndex: 0 }} />;
 
-  if (!desktop) {
-    return (
-      <div className="scene" style={{ minHeight: "100vh", background: FM.wall, position: "relative", overflow: "hidden" }}>
-        <Fascia />
-        <GlassStrip><InfoPoster /></GlassStrip>
-        {pegboard}
-        <div style={{ position: "relative", paddingTop: 18 }}>{tierRows}</div>
-      </div>
-    );
-  }
-
-  // ── 데스크톱: 얇은 파사드 + [안내 포스터 컬럼 | 곤돌라 선반] + 바닥 ──
+  // ── 얇은 파사드 + [안내 포스터 컬럼 | 곤돌라 선반 | 음료 냉장고] + 바닥 ──
   return (
     <div className="scene" style={{ height: "100vh", background: FM.wall, position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-      <Fascia compact />
+      <Fascia />
       <div style={{ position: "relative", flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "clamp(260px, 23vw, 560px) 1fr clamp(280px, 27vw, 600px)" }}>
         {pegboard}
         {/* ceiling light strip */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 10, background: "linear-gradient(180deg, #FFFFFF, #E9EDEB)", boxShadow: "0 2px 0 #C9D1CE, 0 12px 28px rgba(255,255,255,.9)", zIndex: 1 }} />
         {/* left: glass window with sign + poster */}
         <div style={{ position: "relative", zIndex: 2, padding: "26px 0 0 22px", display: "flex", flexDirection: "column" }}>
-          <GlassStrip vertical><InfoPoster vertical /><BoxPile /></GlassStrip>
+          <GlassStrip><InfoPoster /><BoxPile /></GlassStrip>
         </div>
         {/* right: gondola shelf */}
         <div ref={gondolaRef} style={{ position: "relative", zIndex: 2, padding: "22px 18px 0", display: "flex", flexDirection: "column", justifyContent: "flex-end", minWidth: 0 }}>
@@ -399,40 +364,40 @@ function DrinkFridge() {
 }
 
 // ── store fascia + info poster (original signage, brand colors only) ──
-function Fascia({ compact }) {
+function Fascia() {
   return (
     <div style={{ position: "relative", zIndex: 2, flexShrink: 0 }}>
       {/* eave */}
       <div style={{ height: 8, background: "linear-gradient(180deg, #CFD6D3, #B7C0BC)" }} />
       {/* fascia band */}
-      <div style={{ background: FM.green, padding: compact ? "12px 22px 0" : "14px 16px 0", position: "relative" }}>
-        <div style={{ maxWidth: compact ? "none" : 560, width: compact ? "fit-content" : "auto", margin: compact ? 0 : "0 auto", background: "#fff", borderRadius: 4, padding: compact ? "16px 24px 14px" : "10px 18px 8px", textAlign: compact ? "left" : "center", boxShadow: "0 2px 0 rgba(0,0,0,.15)", display: compact ? "flex" : "block", alignItems: "baseline", gap: 14 }}>
-          <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: compact ? 28 : "clamp(20px, 4.5vw, 30px)", color: FM.blue, letterSpacing: "-.01em", lineHeight: 1 }}>おかしコンビニ</div>
-          <div style={{ fontSize: 10, fontWeight: 700, color: FM.green, letterSpacing: ".22em", marginTop: compact ? 0 : 4 }}>과자 편의점 · OKASHI KONBINI · 24H</div>
+      <div style={{ background: FM.green, padding: "12px 22px 0", position: "relative" }}>
+        <div style={{ width: "fit-content", background: "#fff", borderRadius: 4, padding: "16px 24px 14px", boxShadow: "0 2px 0 rgba(0,0,0,.15)", display: "flex", alignItems: "baseline", gap: 14 }}>
+          <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 28, color: FM.blue, letterSpacing: "-.01em", lineHeight: 1 }}>おかしコンビニ</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: FM.green, letterSpacing: ".22em" }}>과자 편의점 · OKASHI KONBINI · 24H</div>
         </div>
         {/* stripes */}
-        <div style={{ marginTop: compact ? 8 : 12, height: 6, background: "#fff" }} />
+        <div style={{ marginTop: 8, height: 6, background: "#fff" }} />
         <div style={{ height: 6, background: FM.blue }} />
       </div>
     </div>
   );
 }
 
-// 유리창 띠 — 모바일은 가로 띠, 데스크톱은 선반 옆 세로 창
-function GlassStrip({ vertical, children }) {
+// 유리창 — 선반 옆 세로 창
+function GlassStrip({ children }) {
   return (
-    <div style={{ background: "linear-gradient(180deg, #E4EEF3, #CFDEE6)", borderBottom: vertical ? "none" : "6px solid #9EAAB0", border: vertical ? "6px solid #9EAAB0" : undefined, borderBottomWidth: vertical ? 0 : 6, borderRadius: vertical ? "6px 6px 0 0" : 0, padding: vertical ? "18px 14px 20px" : "12px 16px 14px", position: "relative", overflow: "hidden", zIndex: 2, flex: vertical ? 1 : "none", display: vertical ? "flex" : "block", flexDirection: "column" }}>
+    <div style={{ background: "linear-gradient(180deg, #E4EEF3, #CFDEE6)", border: "6px solid #9EAAB0", borderBottom: "none", borderRadius: "6px 6px 0 0", padding: "18px 14px 20px", position: "relative", overflow: "hidden", zIndex: 2, flex: 1, display: "flex", flexDirection: "column" }}>
       <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(115deg, transparent 0 140px, rgba(255,255,255,.35) 140px 170px)", pointerEvents: "none" }} />
       {children}
     </div>
   );
 }
 
-function InfoPoster({ vertical }) {
+function InfoPoster() {
   return (
-    <div style={{ maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: vertical ? "column" : "row", gap: vertical ? 40 : 10, alignItems: vertical ? "center" : "stretch", position: "relative", width: "100%" }}>
+    <div style={{ maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40, alignItems: "center", position: "relative", width: "100%" }}>
       {/* hanging door sign */}
-      <div style={{ flexShrink: 0, alignSelf: vertical ? "center" : "flex-start", width: 62, display: "flex", flexDirection: "column", alignItems: "center", marginTop: vertical ? -18 : -12, transformOrigin: "top center", animation: "swing 3.2s ease-in-out infinite" }}>
+      <div style={{ flexShrink: 0, alignSelf: "center", width: 62, display: "flex", flexDirection: "column", alignItems: "center", marginTop: -18, transformOrigin: "top center", animation: "swing 3.2s ease-in-out infinite" }}>
         <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#B7C0BC", boxShadow: "inset 0 -2px 0 #8F9A96" }} />
         <div style={{ width: 2, height: 14, background: "#8F9A96" }} />
         <div style={{ width: 62, background: "#fff", border: "2px solid " + FM.ink, borderRadius: 6, padding: "6px 0 5px", textAlign: "center", boxShadow: "0 2px 0 rgba(0,0,0,.2)", fontFamily: "'Noto Sans JP', sans-serif" }}>
@@ -441,21 +406,20 @@ function InfoPoster({ vertical }) {
         </div>
       </div>
       {/* poster taped to the glass */}
-      <div style={{ flex: vertical ? "none" : 1, width: vertical ? "100%" : "auto", maxWidth: vertical ? 270 : "none", background: "#fff", borderRadius: 4, padding: vertical ? "11px 13px 12px" : "10px 14px 12px", boxShadow: "0 3px 8px rgba(0,0,0,.12)", position: "relative", fontFamily: "'Noto Sans JP', 'Zen Maru Gothic', sans-serif", color: FM.ink, transform: vertical ? "rotate(-1.2deg)" : "none" }}>
+      <div style={{ width: "100%", maxWidth: 270, background: "#fff", borderRadius: 4, padding: "11px 13px 12px", boxShadow: "0 3px 8px rgba(0,0,0,.12)", position: "relative", fontFamily: "'Noto Sans JP', 'Zen Maru Gothic', sans-serif", color: FM.ink, transform: "rotate(-1.2deg)" }}>
         <div style={{ position: "absolute", top: -6, left: "50%", transform: "translateX(-50%) rotate(-2deg)", width: 46, height: 12, background: "rgba(255,255,255,.7)", border: "1px solid rgba(0,0,0,.08)" }} />
         <div style={{ display: "inline-block", background: FM.green, color: "#fff", fontSize: 10, fontWeight: 900, padding: "2px 8px", borderRadius: 2, letterSpacing: ".1em" }}>あそびかた · 이용 안내</div>
-        <div style={{ fontWeight: 900, fontSize: vertical ? 16 : "clamp(14px, 3.4vw, 18px)", marginTop: 8, lineHeight: 1.35, wordBreak: "keep-all" }}>
-          좋아하는 과자를 골라 <span style={{ color: FM.blue }}>뜯으면</span>,{vertical ? <br /> : " "}미니게임이 시작돼요.
+        <div style={{ fontWeight: 900, fontSize: 16, marginTop: 8, lineHeight: 1.35, wordBreak: "keep-all" }}>
+          좋아하는 과자를 골라 <span style={{ color: FM.blue }}>뜯으면</span>,<br />미니게임이 시작돼요.
         </div>
-        <ol style={{ margin: vertical ? "8px 0 0" : "10px 0 0", paddingLeft: 18, fontSize: vertical ? 11 : 12, fontWeight: 700, lineHeight: 1.7, wordBreak: "keep-all" }}>
-          <li>{vertical ? "선반에 놓인 과자를 천천히 구경하세요" : "선반을 옆으로 밀며 과자를 구경하세요"}</li>
+        <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 11, fontWeight: 700, lineHeight: 1.7, wordBreak: "keep-all" }}>
+          <li>선반에 놓인 과자를 천천히 구경하세요</li>
           <li>마음에 드는 과자를 톡 누르면 포장이 열려요</li>
           <li>재밌는 미니 게임을 즐겨보세요!</li>
         </ol>
         <div style={{ marginTop: 10, fontSize: 9, fontWeight: 700, color: "#6B7A83", letterSpacing: ".08em" }}>じゃがりこ · きのこの山 · たべっ子どうぶつ</div>
       </div>
-      {/* 음료 안내 메모 — 데스크톱(냉장고가 있는 화면)에서만 */}
-      {vertical && (
+      {/* 음료 안내 메모 */}
         <div style={{ width: "100%", maxWidth: 260, background: "#fff", borderRadius: 4, padding: "10px 12px 12px", boxShadow: "0 3px 8px rgba(0,0,0,.12)", position: "relative", fontFamily: "'Noto Sans JP', 'Zen Maru Gothic', sans-serif", color: FM.ink, transform: "rotate(1deg)" }}>
           <div style={{ position: "absolute", top: -6, left: "50%", transform: "translateX(-50%) rotate(2deg)", width: 40, height: 12, background: "rgba(255,255,255,.7)", border: "1px solid rgba(0,0,0,.08)" }} />
           <div style={{ display: "inline-block", background: FM.blue, color: "#fff", fontSize: 10, fontWeight: 900, padding: "2px 8px", borderRadius: 2, letterSpacing: ".1em" }}>のみもの · 음료 안내</div>
@@ -469,7 +433,6 @@ function InfoPoster({ vertical }) {
           </ol>
           <div style={{ marginTop: 8, fontSize: 9, fontWeight: 700, color: "#6B7A83", letterSpacing: ".08em" }}>コーラ · お茶 · ジュース · 牛乳</div>
         </div>
-      )}
     </div>
   );
 }
@@ -671,7 +634,7 @@ function RealPackage({ item, h, active, onClick, scale = 1 }) {
   );
 }
 
-// ── 게임 공통: 데스크톱 좌우 분할 (왼쪽 안내 패널 | 오른쪽 플레이 영역) ──
+// ── 게임 공통: 좌우 분할 (왼쪽 안내 패널 | 오른쪽 플레이 영역) ──
 const GAME_COLS = "clamp(300px, 27vw, 420px) 1fr";
 function SidePanel({ bg, border, color, children }) {
   return (
@@ -682,7 +645,6 @@ function SidePanel({ bg, border, color, children }) {
 }
 const PANEL_BODY = { padding: "18px 24px 26px", display: "flex", flexDirection: "column", gap: 22, flex: 1 };
 const PANEL_GROUP = { margin: "auto 0", display: "flex", flexDirection: "column", gap: 22 }; // 타이틀·설명·점수 묶음을 세로 가운데로
-function useDesktop() { return useMedia("(min-width: 900px)"); }
 
 // ═════════════════════════════════════════════════════════════
 // SCENE 2 · POTATO STICK CUP — 드래그해서 쌓는 탑
@@ -778,14 +740,11 @@ function PotatoScene({ onBack }) {
   const [flash, setFlash] = useState(0); // 방금 놓인 층 번호 (통통 튀는 연출)
   const idRef = useRef(100);
 
-  const desktop = useDesktop();
   const areaRef = useRef(null);
   const anchorRef = useRef(null); // 탑 밑바닥 기준점 (접시 안쪽 중심)
   const { w: aw, h: ah } = useSize(areaRef);
-  const PLAY_W = desktop ? 760 : 620; // 모바일은 컵·접시 사이 여백을 줄여 더 크게 보이게 한다
-  const k = !aw ? 1 : desktop
-    ? clamp(Math.min((aw - 48) / 760, (ah - 48) / (PLAY_H + 30)), 1, 1.7) // 데스크톱: 남는 공간만큼 확대
-    : clamp(Math.min((aw - 12) / PLAY_W, (ah - 12) / PLAY_H), 0.5, 1.15); // 모바일: 화면 폭·남은 높이에 맞춰 축소
+  const PLAY_W = 760;
+  const k = !aw ? 1 : clamp(Math.min((aw - 48) / PLAY_W, (ah - 48) / (PLAY_H + 30)), 1, 1.7); // 남는 공간만큼 확대
 
   // 포인터 핸들러가 최신 값을 보도록 거울 ref를 둔다 (드래그 중 리스너를 다시 붙이지 않기 위해)
   const heldRef = useRef(null), towerRef = useRef(tower), kRef = useRef(k), topRef = useRef(false);
@@ -868,40 +827,40 @@ function PotatoScene({ onBack }) {
   const pattern = <div style={{ position: "absolute", inset: 0, backgroundImage: `linear-gradient(45deg, ${P.greenLite}22 25%, transparent 25%, transparent 75%, ${P.greenLite}22 75%), linear-gradient(45deg, ${P.greenLite}22 25%, transparent 25%, transparent 75%, ${P.greenLite}22 75%)`, backgroundSize: "40px 40px", backgroundPosition: "0 0, 20px 20px", opacity: 0.6, pointerEvents: "none" }} />;
   const title = (
     <div>
-      <h1 style={{ fontFamily: F.disp, fontSize: desktop ? "clamp(40px, 3.6vw, 56px)" : "clamp(34px, 7vw, 64px)", lineHeight: 1.05, margin: 0, color: P.green, textShadow: `3px 3px 0 ${P.cream}` }}>ポテト<br />スティック</h1>
-      <div style={{ marginTop: desktop ? 16 : 8, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: P.green, opacity: .8 }}>감자 스틱 탑 쌓기</div>
-      <p style={{ margin: desktop ? "34px 0 0" : "10px 0 0", maxWidth: 320, fontSize: desktop ? 17 : 14, lineHeight: desktop ? 1.85 : 1.6, fontWeight: 700, wordBreak: "keep-all" }}>{desktop ? <>컵에서 과자를 드래그해 접시 위에 놓으세요.<br />놓은 자리 그대로 층이 쌓여요.<br />균형이 안 맞으면 와르르 무너지니 조심!</> : <>스틱을 잡아 접시 위로 끌어다 놓으세요.<br />무게중심이 아래 층을 벗어나면 무너져요.</>}</p>
+      <h1 style={{ fontFamily: F.disp, fontSize: "clamp(40px, 3.6vw, 56px)", lineHeight: 1.05, margin: 0, color: P.green, textShadow: `3px 3px 0 ${P.cream}` }}>ポテト<br />スティック</h1>
+      <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: P.green, opacity: .8 }}>감자 스틱 탑 쌓기</div>
+      <p style={{ margin: "34px 0 0", maxWidth: 320, fontSize: 17, lineHeight: 1.85, fontWeight: 700, wordBreak: "keep-all" }}>컵에서 과자를 드래그해 접시 위에 놓으세요.<br />놓은 자리 그대로 층이 쌓여요.<br />균형이 안 맞으면 와르르 무너지니 조심!</p>
     </div>
   );
   const scoreBox = (
-    <div style={{ textAlign: desktop ? "left" : "right" }}>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 60 : 44, color: P.red, lineHeight: 1 }}>{toppled ? 0 : left}<span style={{ fontSize: desktop ? 24 : 18, marginLeft: 4 }}>/{MAX_LAYERS}</span></div>
-      <div style={{ fontSize: desktop ? 15 : 12, fontWeight: 700, letterSpacing: ".1em", marginTop: desktop ? 4 : 0 }}>남은 층</div>
+    <div>
+      <div style={{ fontFamily: F.disp, fontSize: 60, color: P.red, lineHeight: 1 }}>{toppled ? 0 : left}<span style={{ fontSize: 24, marginLeft: 4 }}>/{MAX_LAYERS}</span></div>
+      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".1em", marginTop: 4 }}>남은 층</div>
     </div>
   );
   const status = toppled ? (
     <>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 34 : 26, color: P.red, animation: "floaty 1.4s ease-in-out infinite" }}>くずれた！</div>
-      <div style={{ marginTop: 6, fontSize: desktop ? 16 : 13, fontWeight: 700, letterSpacing: ".14em", color: P.green, opacity: .8 }}>{tower.length}층에서 무너졌어요!</div>
-      <button className="btn" onClick={reset} style={{ marginTop: 12, background: P.green, color: P.cream, boxShadow: `0 4px 0 ${P.greenDeep}`, fontSize: desktop ? 16 : 14, padding: desktop ? "12px 24px" : "10px 18px" }}>다시 쌓기</button>
+      <div style={{ fontFamily: F.disp, fontSize: 34, color: P.red, animation: "floaty 1.4s ease-in-out infinite" }}>くずれた！</div>
+      <div style={{ marginTop: 6, fontSize: 16, fontWeight: 700, letterSpacing: ".14em", color: P.green, opacity: .8 }}>{tower.length}층에서 무너졌어요!</div>
+      <button className="btn" onClick={reset} style={{ marginTop: 12, background: P.green, color: P.cream, boxShadow: `0 4px 0 ${P.greenDeep}`, fontSize: 16, padding: "12px 24px" }}>다시 쌓기</button>
     </>
   ) : done ? (
     <>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 34 : 26, color: P.green, animation: "floaty 1.4s ease-in-out infinite" }}>かんせい！</div>
-      <div style={{ marginTop: 6, fontSize: desktop ? 16 : 13, fontWeight: 700, letterSpacing: ".14em", color: P.green, opacity: .8 }}>{MAX_LAYERS}층 완성! 다 쌓았어요</div>
-      <button className="btn" onClick={reset} style={{ marginTop: 12, background: P.green, color: P.cream, boxShadow: `0 4px 0 ${P.greenDeep}`, fontSize: desktop ? 16 : 14, padding: desktop ? "12px 24px" : "10px 18px" }}>다시 쌓기</button>
+      <div style={{ fontFamily: F.disp, fontSize: 34, color: P.green, animation: "floaty 1.4s ease-in-out infinite" }}>かんせい！</div>
+      <div style={{ marginTop: 6, fontSize: 16, fontWeight: 700, letterSpacing: ".14em", color: P.green, opacity: .8 }}>{MAX_LAYERS}층 완성! 다 쌓았어요</div>
+      <button className="btn" onClick={reset} style={{ marginTop: 12, background: P.green, color: P.cream, boxShadow: `0 4px 0 ${P.greenDeep}`, fontSize: 16, padding: "12px 24px" }}>다시 쌓기</button>
     </>
   ) : tower.length === 0 ? (
-    <div style={{ fontSize: desktop ? 16 : 13, fontWeight: 700, color: P.green, animation: "floaty 1.6s ease-in-out infinite" }}>{desktop ? "스틱을 잡고 접시로 끌어오세요 →" : "← 스틱을 잡고 접시로 끌어오세요"}</div>
+    <div style={{ fontSize: 16, fontWeight: 700, color: P.green, animation: "floaty 1.6s ease-in-out infinite" }}>스틱을 잡고 접시로 끌어오세요 →</div>
   ) : (
     <>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 34 : 26, color: shaky ? P.red : P.green }}>{tower.length}층</div>
-      {shaky && <div style={{ marginTop: 4, fontSize: desktop ? 15 : 12, fontWeight: 700, color: P.red, animation: "floaty .7s ease-in-out infinite" }}>위태위태…</div>}
-      <button className="btn" onClick={() => topple(st.dir)} style={{ marginTop: 12, background: "transparent", color: P.green, border: `2px solid ${P.green}`, fontSize: desktop ? 14 : 12, padding: desktop ? "8px 18px" : "6px 14px" }}>무너뜨리기</button>
+      <div style={{ fontFamily: F.disp, fontSize: 34, color: shaky ? P.red : P.green }}>{tower.length}층</div>
+      {shaky && <div style={{ marginTop: 4, fontSize: 15, fontWeight: 700, color: P.red, animation: "floaty .7s ease-in-out infinite" }}>위태위태…</div>}
+      <button className="btn" onClick={() => topple(st.dir)} style={{ marginTop: 12, background: "transparent", color: P.green, border: `2px solid ${P.green}`, fontSize: 14, padding: "8px 18px" }}>무너뜨리기</button>
     </>
   );
   const play = (
-    <main style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "end", width: PLAY_W, height: PLAY_H, padding: desktop ? "0 24px" : "0 6px", transform: `scale(${k})`, transformOrigin: "center center", flexShrink: 0, touchAction: "none" }}>
+    <main style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "end", width: PLAY_W, height: PLAY_H, padding: "0 24px", transform: `scale(${k})`, transformOrigin: "center center", flexShrink: 0, touchAction: "none" }}>
       <div style={{ position: "relative", height: 420, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
         <div onClick={shake} role="button" aria-label="컵 흔들기" style={{ position: "relative", width: CUP.w, height: CUP.h, animation: rattle ? "rattle .12s linear 4" : "none", cursor: "pointer" }}>
           {/* 바닥 그림자 */}
@@ -964,40 +923,22 @@ function PotatoScene({ onBack }) {
     </div>
   );
 
-  if (desktop) {
-    return (
-      <>
-        <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: P.butter, color: P.greenDeep, overflow: "hidden", cursor: held ? "grabbing" : "auto" }}>
-          <SidePanel bg="#FFF9DD" border={P.green} color={P.greenDeep}>
-            <TopBar index="03" title="じゃがりこ" color={P.green} onBack={onBack} />
-            <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
-              <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
-                {title}
-                {scoreBox}
-                {/* 탑 상태 — 점수 바로 아래 (애니멀의 비스킷 격자와 같은 자리) */}
-                <div style={{ marginTop: 14 }}>{status}</div>
-              </div>
-            </div>
-          </SidePanel>
-          <section ref={areaRef} style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {pattern}
-            {play}
-          </section>
-        </div>
-        {inHand}
-      </>
-    );
-  }
   return (
     <>
-      <div className="scene" style={{ height: "100dvh", minHeight: 560, background: P.butter, color: P.greenDeep, overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" }}>
-        {pattern}
-        <TopBar index="03" color={P.green} onBack={onBack} />
-        <header style={{ position: "relative", padding: "12px 24px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
-          {title}
-          <div style={{ textAlign: "right" }}>{scoreBox}<div style={{ marginTop: 10 }}>{status}</div></div>
-        </header>
-        <section ref={areaRef} style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden", paddingBottom: 10 }}>
+      <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: P.butter, color: P.greenDeep, overflow: "hidden", cursor: held ? "grabbing" : "auto" }}>
+        <SidePanel bg="#FFF9DD" border={P.green} color={P.greenDeep}>
+          <TopBar onBack={onBack} />
+          <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
+            <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
+              {title}
+              {scoreBox}
+              {/* 탑 상태 — 점수 바로 아래 (애니멀의 비스킷 격자와 같은 자리) */}
+              <div style={{ marginTop: 14 }}>{status}</div>
+            </div>
+          </div>
+        </SidePanel>
+        <section ref={areaRef} style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          {pattern}
           {play}
         </section>
       </div>
@@ -1051,12 +992,11 @@ function BiscuitStem({ w, style }) {
 }
 
 function MushroomScene({ onBack }) {
-  const desktop = useDesktop();
   const areaRef = useRef(null);
   const dims = useSize(areaRef);
   const measure = () => { const el = areaRef.current; return el ? { w: el.clientWidth, h: el.clientHeight } : dims; }; // 실제 크기는 매번 요소에서 직접 읽는다
 
-  const capW = desktop ? 92 : 66, capH = capW * CAP_RATIO;
+  const capW = 92, capH = capW * CAP_RATIO;
   const stemW = capW * 0.52, stemH = stemW * STEM_RATIO;
   const OVERLAP = stemH * 0.26; // 줄기 윗부분이 이만큼 갓 안으로 들어간다 (실제 きのこの山 처럼)
 
@@ -1098,7 +1038,7 @@ function MushroomScene({ onBack }) {
         s.spawn -= dt;
         if (s.spawn <= 0) {
           const drift = s.t > 0.35 ? rand(-1, 1) * lerp(0, 70, (s.t - 0.35) / 0.65) : 0;
-          s.caps.push({ id: s.nextId++, x: rand(capW / 2 + 8, w - capW / 2 - 8), y: -capH - 10, vy: lerp(170, 340, s.t) * (desktop ? 1.25 : 1), vx: drift, rot: rand(-14, 14), spin: rand(-30, 30) });
+          s.caps.push({ id: s.nextId++, x: rand(capW / 2 + 8, w - capW / 2 - 8), y: -capH - 10, vy: lerp(170, 340, s.t) * 1.25, vx: drift, rot: rand(-14, 14), spin: rand(-30, 30) });
           s.dropped += 1;
           s.interval = lerp(1.4, 0.7, s.dropped / N_CAPS); s.spawn = s.interval;
         }
@@ -1158,7 +1098,7 @@ function MushroomScene({ onBack }) {
   const stemTop = stemGround - stemH;
   const slope = (hillTopAt(s.x + 10, W, H) - hillTopAt(s.x - 10, W, H)) / 20; // 경사 → 줄기를 살짝 기울임
   const stemTilt = Math.atan(slope) * 180 / Math.PI * 0.7;
-  const sunSize = desktop ? 96 : 70;
+  const sunSize = 96;
   const SUNSET = 0.72, sunT = clamp(t / SUNSET, 0, 1);
   const sunX = lerp(0.08, 0.92, sunT) * W - sunSize / 2;
   const sunY = groundY - Math.sin(Math.PI * sunT) * (groundY - sunSize * 0.6) - sunSize / 2; // 지평선에서 떠서 지평선으로
@@ -1169,21 +1109,21 @@ function MushroomScene({ onBack }) {
 
   const title = (
     <div>
-      <h1 style={{ fontFamily: F.disp, fontSize: desktop ? "clamp(40px, 3.6vw, 56px)" : "clamp(26px, 6vw, 36px)", lineHeight: 1.05, margin: 0, color: M.choco, textShadow: `3px 3px 0 ${M.stem}` }}>きのこ{desktop ? <br /> : " "}キャッチ</h1>
-      <div style={{ marginTop: desktop ? 16 : 2, fontSize: desktop ? 13 : 11, fontWeight: 700, letterSpacing: ".18em", color: M.choco, opacity: .75 }}>초코 버섯 받기</div>
-      {desktop && <p style={{ margin: "34px 0 0", maxWidth: 340, fontSize: "clamp(13px, 1.1vw, 15.5px)", lineHeight: 1.9, fontWeight: 700, wordBreak: "keep-all" }}>초콜릿 갓을 비스킷 줄기로 받아보세요!<br />받을 때마다 버섯이 언덕에 심겨요.<br />밤이 될때까지 언덕을 가득 채워보세요!</p>}
+      <h1 style={{ fontFamily: F.disp, fontSize: "clamp(40px, 3.6vw, 56px)", lineHeight: 1.05, margin: 0, color: M.choco, textShadow: `3px 3px 0 ${M.stem}` }}>きのこ<br />キャッチ</h1>
+      <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: M.choco, opacity: .75 }}>초코 버섯 받기</div>
+      <p style={{ margin: "34px 0 0", maxWidth: 340, fontSize: "clamp(13px, 1.1vw, 15.5px)", lineHeight: 1.9, fontWeight: 700, wordBreak: "keep-all" }}>초콜릿 갓을 비스킷 줄기로 받아보세요!<br />받을 때마다 버섯이 언덕에 심겨요.<br />밤이 될때까지 언덕을 가득 채워보세요!</p>
     </div>
   );
   const score = (
-    <div style={{ textAlign: desktop ? "left" : "right" }}>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 60 : 44, color: M.choco, lineHeight: 1 }}>{planted}<span style={{ fontSize: desktop ? 22 : 16, marginLeft: 6 }}>/ {N_CAPS}</span></div>
-      <div style={{ fontSize: desktop ? 15 : 12, fontWeight: 700, letterSpacing: ".1em", marginTop: desktop ? 4 : 0 }}>심은 버섯 · 놓침 {s.missed}</div>
+    <div>
+      <div style={{ fontFamily: F.disp, fontSize: 60, color: M.choco, lineHeight: 1 }}>{planted}<span style={{ fontSize: 22, marginLeft: 6 }}>/ {N_CAPS}</span></div>
+      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".1em", marginTop: 4 }}>심은 버섯 · 놓침 {s.missed}</div>
     </div>
   );
   const dayBar = (
-    <div style={{ marginTop: desktop ? 14 : 0, maxWidth: desktop ? 320 : "none" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: desktop ? 13 : 11, fontWeight: 700 }}><span>☀ あさ</span><span>よる ☾</span></div>
-      <div style={{ position: "relative", height: 8, marginTop: desktop ? 8 : 4, borderRadius: 99, background: `linear-gradient(90deg, ${M.sky}, ${M.dusk}, ${M.night})` }}>
+    <div style={{ marginTop: 14, maxWidth: 320 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700 }}><span>☀ あさ</span><span>よる ☾</span></div>
+      <div style={{ position: "relative", height: 8, marginTop: 8, borderRadius: 99, background: `linear-gradient(90deg, ${M.sky}, ${M.dusk}, ${M.night})` }}>
         <div style={{ position: "absolute", top: -4, left: `calc(${t * 100}% - 8px)`, width: 16, height: 16, borderRadius: "50%", background: "#fff", border: `3px solid ${M.choco}` }} />
       </div>
     </div>
@@ -1206,7 +1146,7 @@ function MushroomScene({ onBack }) {
       {/* 심은 버섯들 — 고정 슬롯에 채워짐. 언덕 div 가 화면보다 20% 넓게(-10%~) 깔려 있어서 화면 % → 언덕 % 로 환산 */}
       {s.planted.map((m) => {
         const sl = HILL_SLOTS[m.slot];
-        const scale = sl.sc * (desktop ? 1 : 0.85);
+        const scale = sl.sc;
         return (
           <div key={m.id} style={{ position: "absolute", left: `${(sl.x + 10) / 1.2}%`, bottom: `${sl.y}%`, width: capW * scale, marginLeft: -capW * scale / 2, transformOrigin: "bottom center", animation: `sprout .55s cubic-bezier(.2,.9,.3,1.3) both`, zIndex: sl.z }}>
             <BiscuitStem w={stemW * scale} style={{ margin: "0 auto", marginTop: (capH - OVERLAP) * scale }} />
@@ -1227,21 +1167,21 @@ function MushroomScene({ onBack }) {
   const crumbs = s.crumbs.map((p) => <div key={p.id} style={{ position: "absolute", left: p.x, top: p.y, width: p.size, height: p.size, borderRadius: "40%", background: M.choco, opacity: clamp(p.life * 2, 0, 1), zIndex: 3 }} />);
 
   const overlayWrap = { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: `${HILL * 60}%`, zIndex: 5, pointerEvents: "none" };
-  const overlayCard = { textAlign: "center", background: "rgba(255,243,214,.95)", border: `4px solid ${M.choco}`, borderRadius: 22, padding: desktop ? "30px 44px" : "22px 28px", boxShadow: "0 10px 0 #2A1508", animation: "fadeIn .35s both", minWidth: desktop ? 340 : 250, pointerEvents: "auto" };
-  const bigBtn = { marginTop: 18, background: M.choco, color: M.stem, boxShadow: "0 5px 0 #2A1508", fontSize: desktop ? 19 : 16, padding: desktop ? "14px 30px" : "11px 22px" };
+  const overlayCard = { textAlign: "center", background: "rgba(255,243,214,.95)", border: `4px solid ${M.choco}`, borderRadius: 22, padding: "30px 44px", boxShadow: "0 10px 0 #2A1508", animation: "fadeIn .35s both", minWidth: 340, pointerEvents: "auto" };
+  const bigBtn = { marginTop: 18, background: M.choco, color: M.stem, boxShadow: "0 5px 0 #2A1508", fontSize: 19, padding: "14px 30px" };
   const ready = phase === "ready" && (
     <div style={overlayWrap}><div style={overlayCard}>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 30 : 24, color: M.choco }}>きのこキャッチ</div>
-      <div style={{ marginTop: 10, fontSize: desktop ? 15 : 13, fontWeight: 700, color: M.ink, lineHeight: 1.6 }}>{desktop ? "마우스를 좌우로 움직여" : "화면을 좌우로 문질러"} 초콜릿을 받으세요</div>
+      <div style={{ fontFamily: F.disp, fontSize: 30, color: M.choco }}>きのこキャッチ</div>
+      <div style={{ marginTop: 10, fontSize: 15, fontWeight: 700, color: M.ink, lineHeight: 1.6 }}>마우스를 좌우로 움직여 초콜릿을 받으세요</div>
       <button className="btn" onClick={start} style={bigBtn}>시작하기</button>
     </div></div>
   );
   const done = phase === "done" && (
     <div style={overlayWrap}><div style={overlayCard}>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 30 : 24, color: M.choco }}>{planted === N_CAPS ? "きのこ いっぱい！" : "よるに なりました"}</div>
-      <div style={{ fontSize: desktop ? 13 : 12, fontWeight: 700, color: M.ink, opacity: .7, marginTop: 2 }}>{planted === N_CAPS ? "언덕이 버섯으로 가득 찼어요!" : "밤이 되었어요"}</div>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 68 : 52, color: M.choco, lineHeight: 1.1, marginTop: 10 }}>{planted}<span style={{ fontSize: desktop ? 24 : 18, marginLeft: 6 }}>개</span></div>
-      <div style={{ fontSize: desktop ? 16 : 13, fontWeight: 700, color: M.ink, marginTop: desktop ? 14 : 10 }}>버섯을 심었어요 · 놓친 갓 {s.missed}개</div>
+      <div style={{ fontFamily: F.disp, fontSize: 30, color: M.choco }}>{planted === N_CAPS ? "きのこ いっぱい！" : "よるに なりました"}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: M.ink, opacity: .7, marginTop: 2 }}>{planted === N_CAPS ? "언덕이 버섯으로 가득 찼어요!" : "밤이 되었어요"}</div>
+      <div style={{ fontFamily: F.disp, fontSize: 68, color: M.choco, lineHeight: 1.1, marginTop: 10 }}>{planted}<span style={{ fontSize: 24, marginLeft: 6 }}>개</span></div>
+      <div style={{ fontSize: 16, fontWeight: 700, color: M.ink, marginTop: 14 }}>버섯을 심었어요 · 놓친 갓 {s.missed}개</div>
       <button className="btn" onClick={start} style={bigBtn}>다시 하기</button>
     </div></div>
   );
@@ -1258,34 +1198,18 @@ function MushroomScene({ onBack }) {
     </section>
   );
 
-  if (desktop) {
-    return (
-      <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: M.stem, color: M.ink, overflow: "hidden" }}>
-        <SidePanel bg={M.stem} border={M.choco} color={M.ink}>
-          <TopBar onBack={onBack} />
-          <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
-            <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
-              {title}
-              {score}
-              {dayBar}
-            </div>
-          </div>
-        </SidePanel>
-        {field}
-      </div>
-    );
-  }
   return (
-    <div className="scene" style={{ height: "100vh", display: "flex", flexDirection: "column", background: skyBg, color: M.ink, position: "relative", overflow: "hidden" }}>
-      {/* 모바일 상단 패널 — 밤하늘 위에서도 글자가 읽히도록 데스크톱과 같은 크림색 배경 */}
-      <div style={{ background: M.stem, borderBottom: `4px solid ${M.choco}`, position: "relative", zIndex: 2, flexShrink: 0 }}>
+    <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: M.stem, color: M.ink, overflow: "hidden" }}>
+      <SidePanel bg={M.stem} border={M.choco} color={M.ink}>
         <TopBar onBack={onBack} />
-        <header style={{ position: "relative", padding: "8px 24px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
-          {title}
-          {score}
-        </header>
-        <div style={{ padding: "0 24px 12px" }}>{dayBar}</div>
-      </div>
+        <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
+          <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
+            {title}
+            {score}
+            {dayBar}
+          </div>
+        </div>
+      </SidePanel>
       {field}
     </div>
   );
@@ -1342,38 +1266,37 @@ function AnimalsScene({ onBack }) {
 
   const revealed = status === "right" || status === "done";
 
-  const desktop = useDesktop();
   const title = (
     <div>
-      <h1 style={{ fontFamily: F.disp, fontSize: desktop ? "clamp(40px, 3.6vw, 56px)" : "clamp(34px, 7vw, 64px)", lineHeight: 1.05, margin: 0, color: A.yellow, textShadow: `3px 3px 0 ${A.pinkDeep}` }}>どうぶつ<br />だあれ？</h1>
-      <div style={{ marginTop: desktop ? 16 : 8, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: "rgba(255,255,255,.75)" }}>어떤 동물일까?</div>
-      <p style={{ margin: desktop ? "34px 0 0" : "10px 0 0", maxWidth: 320, fontSize: desktop ? 17 : 14, lineHeight: desktop ? 1.85 : 1.6, fontWeight: 700, wordBreak: "keep-all" }}>그림자를 보고 동물을 맞혀 보세요!<br />잡고 돌려 보며 살펴본 뒤 정답을 골라주세요. 맞히면 정체가 공개돼요!</p>
+      <h1 style={{ fontFamily: F.disp, fontSize: "clamp(40px, 3.6vw, 56px)", lineHeight: 1.05, margin: 0, color: A.yellow, textShadow: `3px 3px 0 ${A.pinkDeep}` }}>どうぶつ<br />だあれ？</h1>
+      <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: "rgba(255,255,255,.75)" }}>어떤 동물일까?</div>
+      <p style={{ margin: "34px 0 0", maxWidth: 320, fontSize: 17, lineHeight: 1.85, fontWeight: 700, wordBreak: "keep-all" }}>그림자를 보고 동물을 맞혀 보세요!<br />잡고 돌려 보며 살펴본 뒤 정답을 골라주세요. 맞히면 정체가 공개돼요!</p>
     </div>
   );
   const scoreBox = (
-    <div style={{ textAlign: desktop ? "left" : "right" }}>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 60 : 44, color: A.yellow, lineHeight: 1 }}>{score}<span style={{ fontSize: desktop ? 24 : 18 }}>/{ANIMALS.length}</span></div>
-      <div style={{ fontSize: desktop ? 15 : 12, fontWeight: 700, letterSpacing: ".1em", marginTop: desktop ? 4 : 0 }}>맞힌 비스킷</div>
+    <div>
+      <div style={{ fontFamily: F.disp, fontSize: 60, color: A.yellow, lineHeight: 1 }}>{score}<span style={{ fontSize: 24 }}>/{ANIMALS.length}</span></div>
+      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".1em", marginTop: 4 }}>맞힌 비스킷</div>
     </div>
   );
   const dots = <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(#fff3 2px, transparent 2.5px)", backgroundSize: "28px 28px", pointerEvents: "none" }} />;
   const bg = `radial-gradient(circle at 20% 10%, #FF7FA3, ${A.pink} 40%, ${A.pinkDeep})`;
-  const bisSize = desktop ? 320 : 220;
+  const bisSize = 320;
   const quiz = status === "done" ? (
     <div style={{ animation: "fadeIn .4s both" }}>
-      <div style={{ fontFamily: F.disp, fontSize: desktop ? 40 : 30, color: A.yellow }}>ぜんぶ せいかい！</div>
-      <div style={{ marginTop: 6, fontSize: desktop ? 15 : 13, fontWeight: 700, letterSpacing: ".16em", color: "rgba(255,255,255,.85)" }}>전부 정답!</div>
-      <div style={{ display: "flex", justifyContent: "center", gap: desktop ? 14 : 8, margin: "18px 0", flexWrap: "wrap" }}>
-        {ANIMALS.map((a) => <Biscuit key={a.name} animal={a} revealed size={desktop ? 110 : 72} />)}
+      <div style={{ fontFamily: F.disp, fontSize: 40, color: A.yellow }}>ぜんぶ せいかい！</div>
+      <div style={{ marginTop: 6, fontSize: 15, fontWeight: 700, letterSpacing: ".16em", color: "rgba(255,255,255,.85)" }}>전부 정답!</div>
+      <div style={{ display: "flex", justifyContent: "center", gap: 14, margin: "18px 0", flexWrap: "wrap" }}>
+        {ANIMALS.map((a) => <Biscuit key={a.name} animal={a} revealed size={110} />)}
       </div>
-      <button className="btn" onClick={restart} style={{ background: A.yellow, color: A.ink, boxShadow: `0 5px 0 ${A.pinkDeep}`, fontFamily: F.disp, fontSize: desktop ? 18 : 17, padding: desktop ? "8px 36px" : "12px 28px", marginTop: desktop ? 10 : 0 }}>다시하기</button>
+      <button className="btn" onClick={restart} style={{ background: A.yellow, color: A.ink, boxShadow: `0 5px 0 ${A.pinkDeep}`, fontFamily: F.disp, fontSize: 18, padding: "8px 36px", marginTop: 10 }}>다시하기</button>
     </div>
   ) : (
     <>
       <div key={idx} style={{ display: "inline-block", animation: status === "wrong" ? "shakeX .4s" : "fadeIn .35s both" }}>
         <Biscuit animal={current} revealed={revealed} size={bisSize} />
       </div>
-      <div style={{ display: "grid", gap: desktop ? 14 : 10, marginTop: desktop ? 30 : 22, gridTemplateColumns: desktop ? "repeat(3, minmax(150px, 210px))" : "1fr", justifyContent: "center" }}>
+      <div style={{ display: "grid", gap: 14, marginTop: 30, gridTemplateColumns: "repeat(3, minmax(150px, 210px))", justifyContent: "center" }}>
         {options.map((a) => {
           const isRight = revealed && a === current;
           const isWrong = wrongPick === a.name;
@@ -1384,50 +1307,37 @@ function AnimalsScene({ onBack }) {
           );
         })}
       </div>
-      <div style={{ marginTop: desktop ? 26 : 16, fontFamily: F.disp, fontSize: desktop ? 26 : 20, letterSpacing: ".14em", color: A.yellow, textShadow: `2px 2px 0 ${A.pinkDeep}` }}>{idx + 1} / {ANIMALS.length}</div>
+      <div style={{ marginTop: 26, fontFamily: F.disp, fontSize: 26, letterSpacing: ".14em", color: A.yellow, textShadow: `2px 2px 0 ${A.pinkDeep}` }}>{idx + 1} / {ANIMALS.length}</div>
     </>
   );
 
-  if (desktop) {
-    return (
-      <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: bg, color: "#fff", overflow: "hidden" }}>
-        <SidePanel bg={A.pinkDeep} border={A.yellow} color="#fff">
-          <TopBar index="02" title="たべっ子どうぶつ" color={A.pinkDeep} labelColor="#FFD1DE" onBack={onBack} />
-          <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
-            <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
-              {title}
-              {scoreBox}
-              {/* 진행 상황 — 출제 순서대로 비스킷이 구워진다 */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, justifyItems: "center", width: "100%", maxWidth: 340, alignSelf: "center", marginTop: 14 }}>
-                {order.map((ai, i) => {
-                  const baked = i < score;
-                  const now = i === idx && status !== "done";
-                  return (
-                    <div key={ai} style={{ width: "100%", aspectRatio: "1", maxWidth: 96, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 16, background: now ? "rgba(255,255,255,.14)" : "transparent", boxShadow: now ? `inset 0 0 0 2px ${A.yellow}` : "none", transition: "background .3s, box-shadow .3s" }}>
-                      <img src={ANIMALS[ai].img} alt={baked ? ANIMALS[ai].name : ""} draggable={false} style={{ width: "80%", height: "80%", objectFit: "contain", filter: baked ? "drop-shadow(0 2px 0 rgba(0,0,0,.25))" : "brightness(0)", opacity: baked ? 1 : 0.45, transform: baked ? "scale(1)" : "scale(.88)", transition: "filter .5s, opacity .5s, transform .4s cubic-bezier(.3,1.4,.5,1)" }} />
-            </div>
-                  );
-                })}
-              </div>
+  return (
+    <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: bg, color: "#fff", overflow: "hidden" }}>
+      <SidePanel bg={A.pinkDeep} border={A.yellow} color="#fff">
+        <TopBar onBack={onBack} />
+        <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
+          <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
+            {title}
+            {scoreBox}
+            {/* 진행 상황 — 출제 순서대로 비스킷이 구워진다 */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, justifyItems: "center", width: "100%", maxWidth: 340, alignSelf: "center", marginTop: 14 }}>
+              {order.map((ai, i) => {
+                const baked = i < score;
+                const now = i === idx && status !== "done";
+                return (
+                  <div key={ai} style={{ width: "100%", aspectRatio: "1", maxWidth: 96, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 16, background: now ? "rgba(255,255,255,.14)" : "transparent", boxShadow: now ? `inset 0 0 0 2px ${A.yellow}` : "none", transition: "background .3s, box-shadow .3s" }}>
+                    <img src={ANIMALS[ai].img} alt={baked ? ANIMALS[ai].name : ""} draggable={false} style={{ width: "80%", height: "80%", objectFit: "contain", filter: baked ? "drop-shadow(0 2px 0 rgba(0,0,0,.25))" : "brightness(0)", opacity: baked ? 1 : 0.45, transform: baked ? "scale(1)" : "scale(.88)", transition: "filter .5s, opacity .5s, transform .4s cubic-bezier(.3,1.4,.5,1)" }} />
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </SidePanel>
-        <section style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", padding: 32 }}>
-          {dots}
-          <main style={{ position: "relative", width: "100%", maxWidth: 760, textAlign: "center" }}>{quiz}</main>
-        </section>
-      </div>
-    );
-  }
-  return (
-    <div className="scene" style={{ minHeight: "100vh", background: bg, color: "#fff", position: "relative", overflow: "hidden" }}>
-      {dots}
-      <TopBar index="02" color={A.pinkDeep} onBack={onBack} />
-      <header style={{ position: "relative", padding: "12px 24px 0", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-        {title}
-        {scoreBox}
-      </header>
-      <main style={{ position: "relative", maxWidth: 520, margin: "28px auto 0", padding: "0 24px 48px", textAlign: "center" }}>{quiz}</main>
+        </div>
+      </SidePanel>
+      <section style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", padding: 32 }}>
+        {dots}
+        <main style={{ position: "relative", width: "100%", maxWidth: 760, textAlign: "center" }}>{quiz}</main>
+      </section>
     </div>
   );
 }
@@ -1552,7 +1462,6 @@ function DoorPanel({ side, opened, vertical, sticker }) {
 
 function Entrance({ onEnter }) {
   const [opened, setOpened] = useState(false);
-  const desktop = useMedia("(min-width: 900px)");
   function enter() {
     if (opened) return;
     setOpened(true);
@@ -1563,17 +1472,17 @@ function Entrance({ onEnter }) {
   // 처마·간판: 벽돌 → 초록 띠 → 흰 간판(로고) → 파란 선 → 벽돌
   const fascia = (
     <div style={{ flexShrink: 0, position: "relative", zIndex: 2, boxShadow: "0 6px 14px rgba(0,0,0,.18)" }}>
-      <div style={{ height: desktop ? 16 : 10, ...BRICK }} />
-      <div style={{ height: desktop ? 34 : 18, background: FM.green }} />
-      <div style={{ height: desktop ? 112 : 64, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: desktop ? 16 : 9 }}>
+      <div style={{ height: 16, ...BRICK }} />
+      <div style={{ height: 34, background: FM.green }} />
+      <div style={{ height: 112, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 16 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <div style={{ width: desktop ? 60 : 34, height: desktop ? 24 : 13, background: FM.green, borderRadius: 3 }} />
-          <div style={{ width: desktop ? 60 : 34, height: desktop ? 24 : 13, background: FM.blue, borderRadius: 3 }} />
+          <div style={{ width: 60, height: 24, background: FM.green, borderRadius: 3 }} />
+          <div style={{ width: 60, height: 24, background: FM.blue, borderRadius: 3 }} />
         </div>
-        <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: desktop ? "clamp(40px, 4.6vw, 66px)" : "clamp(24px, 8vw, 36px)", color: ST.navy, letterSpacing: "-.01em", lineHeight: 1 }}>おかしコンビニ</div>
+        <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: "clamp(40px, 4.6vw, 66px)", color: ST.navy, letterSpacing: "-.01em", lineHeight: 1 }}>おかしコンビニ</div>
       </div>
-      <div style={{ height: desktop ? 8 : 5, background: FM.blue }} />
-      <div style={{ height: desktop ? 12 : 8, ...BRICK }} />
+      <div style={{ height: 8, background: FM.blue }} />
+      <div style={{ height: 12, ...BRICK }} />
     </div>
   );
 
@@ -1599,15 +1508,32 @@ function Entrance({ onEnter }) {
   return (
     <div className="scene" style={{ height: "100vh", background: "linear-gradient(180deg, #CFE4F5, #EAF3FA)", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
       {/* 하늘 */}
-      <div style={{ flex: `0 0 ${desktop ? "9vh" : "6vh"}` }} />
+      <div style={{ flex: "0 0 9vh" }} />
       {fascia}
-      {/* 정면: [유리창 | 자동문 | 유리창] — 모바일은 양옆 창이 좁게만 보인다 */}
-      <div style={{ flex: 1, minHeight: 0, position: "relative", background: "#B4BEC3", padding: 0, display: "grid", gridTemplateColumns: desktop ? "1fr clamp(380px, 30vw, 540px) 1fr" : "12% 1fr 12%", columnGap: desktop ? 10 : 6, alignItems: "stretch" }}>
+      {/* 정면: [유리창 | 자동문 | 유리창] */}
+      <div style={{ flex: 1, minHeight: 0, position: "relative", background: "#B4BEC3", padding: 0, display: "grid", gridTemplateColumns: "1fr clamp(380px, 30vw, 540px) 1fr", columnGap: 10, alignItems: "stretch" }}>
         <StoreWindow lit={opened} shelves={0} />
         {door}
         <StoreWindow lit={opened} shelves={0} />
       </div>
-      {sidewalk(desktop ? "13vh" : "8vh")}
+      {sidewalk("13vh")}
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════
+// DESKTOP ONLY — 화면 폭이 900px 미만(모바일·태블릿·좁은 창)이면 게임 대신 안내만 보여준다
+// ═════════════════════════════════════════════════════════════
+const DESKTOP_QUERY = "(min-width: 900px)";
+function DesktopOnly() {
+  return (
+    <div className="scene" style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: FM.wall, color: FM.ink, textAlign: "center" }}>
+      <div style={{ maxWidth: 360, width: "100%", background: "#fff", border: `3px solid ${FM.green}`, borderRadius: 6, padding: "28px 26px 26px", boxShadow: "0 4px 0 rgba(0,0,0,.12)" }}>
+        <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 24, color: FM.blue, lineHeight: 1 }}>おかしコンビニ</div>
+        <div style={{ marginTop: 6, fontSize: 10, fontWeight: 700, color: FM.green, letterSpacing: ".22em" }}>과자 편의점 · OKASHI KONBINI</div>
+        <div style={{ margin: "22px 0 0", fontFamily: F.disp, fontSize: 22, color: FM.green }}>PCでどうぞ</div>
+        <p style={{ margin: "10px 0 0", fontSize: 14, fontWeight: 700, lineHeight: 1.7, wordBreak: "keep-all" }}>이 편의점은 PC 브라우저에서만 열려요.<br />넓은 화면으로 다시 찾아와 주세요.</p>
+      </div>
     </div>
   );
 }
@@ -1616,6 +1542,7 @@ function Entrance({ onEnter }) {
 // ROOT
 // ═════════════════════════════════════════════════════════════
 export default function SnackCorner() {
+  const desktop = useMedia(DESKTOP_QUERY);
   const [scene, setScene] = useState(() => new URLSearchParams(window.location.search).get("scene") || "entrance"); // ?scene=shelf 로 바로 진입 (개발용)
   const back = () => setScene("shelf");
   // 모든 버튼에 공용 클릭음 — 자기 효과음이 있는 버튼(data-silent)은 제외. 캡처 단계라 stopPropagation 과 무관하다
@@ -1630,11 +1557,12 @@ export default function SnackCorner() {
   return (
     <div style={{ fontFamily: F.body }}>
       <style>{GLOBAL_CSS}</style>
-      {scene === "entrance" && <Entrance onEnter={back} />}
-      {scene === "shelf" && <Shelf onOpen={setScene} />}
-      {scene === "potato" && <PotatoScene onBack={back} />}
-      {scene === "mushroom" && <MushroomScene onBack={back} />}
-      {scene === "animals" && <AnimalsScene onBack={back} />}
+      {!desktop && <DesktopOnly />}
+      {desktop && scene === "entrance" && <Entrance onEnter={back} />}
+      {desktop && scene === "shelf" && <Shelf onOpen={setScene} />}
+      {desktop && scene === "potato" && <PotatoScene onBack={back} />}
+      {desktop && scene === "mushroom" && <MushroomScene onBack={back} />}
+      {desktop && scene === "animals" && <AnimalsScene onBack={back} />}
     </div>
   );
 }
