@@ -36,10 +36,23 @@ npm run preview   # 빌드 결과 미리보기
 
 ```
 src/
-  main.jsx            진입점
-  snack-corner.jsx    모든 장면과 게임 (한 파일)
-  sounds.js           효과음·배경 음악 재생 함수
-  assets/             과자·접시·스틱 이미지
-  assets/sounds/      효과음 파일
+  main.jsx              진입점 — 전역 CSS 와 App 을 불러온다
+  App.jsx               장면 상태 머신 + PC 전용 게이트
+  styles/global.css     키프레임·재사용 클래스·접근성 설정
+  theme/                fonts.js(서체), colors.js(편의점 공통 색)
+  hooks/                useMedia(미디어 쿼리), useSize(ResizeObserver)
+  lib/math.js           rand · clamp · lerp · mix
+  audio/sounds.js       효과음·배경 음악 재생 함수
+  components/           두 장면 이상에서 쓰는 것 — TopBar, SidePanel, PriceTag
+  scenes/
+    entrance/           입구 — Entrance, StoreWindow(창·자동문), theme
+    shelf/              선반 — Shelf, Fascia, InfoPoster, RealPackage, DrinkFridge, BoxPile, products
+    potato/             감자 스틱 — PotatoScene, Stick(3D 스틱), physics(탑 기하·안정도), theme
+    mushroom/           버섯 초콜릿 — MushroomScene, parts(갓·줄기), hill(언덕 슬롯·곡선), theme
+    animals/            동물 비스킷 — AnimalsScene, Biscuit(가짜 3D), data(동물 목록·색)
+  assets/               과자·접시·스틱 이미지
+  assets/sounds/        효과음 파일
 ```
 
+장면끼리는 서로 import 하지 않는다. 두 곳 이상에서 쓰는 것만 `components`·`lib`·`theme` 으로 올린다.
+React 를 모르는 순수 계산(`physics.js`, `hill.js`, `math.js`)은 `.js`, 화면을 그리는 파일은 `.jsx` 다.

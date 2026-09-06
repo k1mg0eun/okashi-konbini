@@ -1,0 +1,68 @@
+/* 전역 스타일 — 키프레임, 재사용 클래스, 접근성 설정. 폰트는 index.html 에서 불러온다 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+@keyframes rise { from { transform: translateY(70px) } to { transform: translateY(0) } }
+@keyframes fly { 0% { transform: translate(0,0) rotate(0deg) } 45% { transform: translate(var(--dx), -220px) rotate(80deg) } 100% { transform: translate(var(--dx), var(--dy)) rotate(90deg) } }
+@keyframes wobble { 0%,100% { transform: rotate(calc(var(--amp) * -1deg)) } 50% { transform: rotate(calc(var(--amp) * 1deg)) } }
+@keyframes rattle { 0%,100% { transform: translateX(0) rotate(0) } 25% { transform: translateX(-4px) rotate(-2deg) } 75% { transform: translateX(4px) rotate(2deg) } }
+@keyframes pop { 0% { opacity:1; transform: translate(0,0) rotate(0) scale(var(--s)) } 100% { opacity:0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)) } }
+@keyframes tumble { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: .92 } }
+@keyframes placePop { 0% { transform: translateY(-9px) scaleY(.6) } 60% { transform: translateY(0) scaleY(1.12) } 100% { transform: translateY(0) scaleY(1) } }
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes sprout { 0% { transform: scaleY(0) } 70% { transform: scaleY(1.1) } 100% { transform: scaleY(1) } }
+@keyframes capDrop { 0% { transform: translate(0,0) rotate(0) } 100% { transform: translate(var(--x), 160px) rotate(var(--r)); opacity: 0 } }
+@keyframes wiggle { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
+@keyframes drinkPick { 0% { transform: translateY(0) scale(1); opacity: 1 } 100% { transform: translateY(-16px) scale(1.06); opacity: 0 } }
+.drinkSlot { flex-shrink: 0; transition: width .35s cubic-bezier(.4,0,.2,1), margin-right .35s cubic-bezier(.4,0,.2,1), transform .15s ease; }
+.drinkSlot.canPick { cursor: pointer; }
+.drinkSlot.canPick:hover { transform: translateY(-3px); }
+.drinkSlot.picking { animation: drinkPick .28s ease-out both; pointer-events: none; }
+.drinkSlot.taken { width: 0 !important; margin-right: 0 !important; visibility: hidden; pointer-events: none; }
+@keyframes drinkRestock { 0% { transform: translateX(36px) scale(.9); opacity: 0 } 100% { transform: none; opacity: 1 } }
+.drinkSlot.restock { animation: drinkRestock .45s cubic-bezier(.2,.8,.3,1) backwards; }
+@keyframes shakeX { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-8px) } 60% { transform: translateX(8px) } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+@keyframes lidOpen { to { transform: rotateX(-110deg) } }
+@keyframes openPop { 0% { transform: translateX(-50%) scale(.96) } 60% { transform: translateX(-50%) scale(1.02) } 100% { transform: translateX(-50%) scale(1) } }
+@keyframes openPopL { 0% { transform: scale(.96) } 60% { transform: scale(1.02) } 100% { transform: scale(1) } }
+@keyframes swing { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+@keyframes catBreathe { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(1.035) } }
+@keyframes catZ { 0% { opacity: 0; transform: translate(0, 4px) scale(.8) } 30% { opacity: .9 } 100% { opacity: 0; transform: translate(7px, -16px) scale(1.15) } }
+@keyframes catEar { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-16deg) } 55% { transform: rotate(9deg) } 80% { transform: rotate(-5deg) } }
+@keyframes catTail { 0%,100% { transform: rotate(0) } 30% { transform: rotate(-24deg) } 65% { transform: rotate(12deg) } }
+.cat { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.cat .cat-body { transform-box: fill-box; transform-origin: 50% 100%; animation: catBreathe 3.4s ease-in-out infinite; }
+.cat .cat-z { transform-box: fill-box; transform-origin: 50% 50%; animation: catZ 2.6s ease-out infinite; }
+.cat .cat-z2 { animation-delay: 1.3s; }
+.cat.poke .cat-z { animation: none; opacity: 0; }
+.cat .cat-ear-l, .cat .cat-ear-r, .cat .cat-tail { transform-box: fill-box; }
+.cat .cat-ear-l { transform-origin: 100% 100%; }
+.cat .cat-ear-r { transform-origin: 0% 100%; }
+.cat .cat-tail { transform-origin: 0% 100%; }
+.cat.poke .cat-ear-l { animation: catEar .9s ease; }
+.cat.poke .cat-ear-r { animation: catEar .9s ease .08s; }
+.cat.poke .cat-tail { animation: catTail .9s ease; }
+@keyframes zoomIn { from { transform: scale(1) } to { transform: scale(5); opacity: 0 } }
+@keyframes bisIdle { 0%,100% { transform: rotateX(8deg) rotateY(-14deg) } 50% { transform: rotateX(-6deg) rotateY(14deg) } }
+@keyframes bisBake { 0% { transform: rotateX(0) rotateY(0) } 60% { transform: rotateX(-10deg) rotateY(380deg) scale(1.12) } 100% { transform: rotateX(0) rotateY(360deg) scale(1) } }
+.bis { position: relative; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.bis:active { cursor: grabbing; }
+.bisBody { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.bisBody.idle { animation: bisIdle 5s ease-in-out infinite; }
+.bisBody.bake { animation: bisBake .9s cubic-bezier(.3,.8,.3,1) both; }
+.bisLayer { position: absolute; inset: 0; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; transition: background .5s; }
+.bisFace { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: filter .5s; pointer-events: none; }
+.scene { animation: fadeIn .45s ease-out both; }
+.fridgeDoor { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transition: transform .85s cubic-bezier(.4,0,.2,1); cursor: pointer; }
+.fridgeDoor:hover .fridgeHandle { background: linear-gradient(90deg, #C9D1CE, #FFFFFF 50%, #C9D1CE); }
+.stickBtn { cursor: grab; transition: transform .18s; display: block; background: none; border: 0; padding: 0; touch-action: none; }
+.stickBtn:active { cursor: grabbing; }
+.stickBtn:hover, .stickBtn:focus-visible { transform: translateY(-22px); outline: none; }
+.stickImg { display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 3px rgba(60,30,0,.25)); }
+.shroom { cursor: pointer; transform-origin: bottom center; transition: transform .2s; }
+.shroom:hover, .shroom:focus-visible { animation: wiggle .5s ease-in-out infinite; outline: none; }
+.boxBtn { cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.3,1.3); transform-origin: bottom center; background: none; border: 0; padding: 0; font-family: inherit; }
+.boxBtn:hover, .boxBtn:focus-visible { transform: translateY(-16px) rotate(-2deg); outline: none; }
+.btn { border: 0; border-radius: 99px; padding: 10px 18px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.btn:focus-visible { outline: 3px solid #0068B7; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }

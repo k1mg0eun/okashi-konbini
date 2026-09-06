@@ -1,9 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import SnackCorner from "./snack-corner.jsx";
+import "./styles/global.css";
+import App from "./App.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <SnackCorner />
+    <App />
   </React.StrictMode>
 );
