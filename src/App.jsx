@@ -4,6 +4,7 @@ import { useMedia } from "./hooks/useMedia.js";
 import { FONT } from "./theme/fonts.js";
 import { KONBINI } from "./theme/colors.js";
 import Entrance from "./scenes/entrance/Entrance.jsx";
+import Welcome from "./scenes/welcome/Welcome.jsx";
 import Shelf from "./scenes/shelf/Shelf.jsx";
 import PotatoScene from "./scenes/potato/PotatoScene.jsx";
 import MushroomScene from "./scenes/mushroom/MushroomScene.jsx";
@@ -24,7 +25,7 @@ function DesktopOnly() {
   );
 }
 
-// 장면 상태 머신 — entrance → shelf → (potato | mushroom | animals) → shelf
+// 장면 상태 머신 — entrance → welcome → shelf → (potato | mushroom | animals) → shelf
 export default function App() {
   const desktop = useMedia(DESKTOP_QUERY);
   const [scene, setScene] = useState(() => new URLSearchParams(window.location.search).get("scene") || "entrance"); // ?scene=shelf 로 바로 진입 (개발용)
@@ -41,7 +42,8 @@ export default function App() {
   return (
     <div style={{ fontFamily: FONT.body }}>
       {!desktop && <DesktopOnly />}
-      {desktop && scene === "entrance" && <Entrance onEnter={back} />}
+      {desktop && scene === "entrance" && <Entrance onEnter={() => setScene("welcome")} onChimeEnd={back} />}
+      {desktop && scene === "welcome" && <Welcome />}
       {desktop && scene === "shelf" && <Shelf onOpen={setScene} />}
       {desktop && scene === "potato" && <PotatoScene onBack={back} />}
       {desktop && scene === "mushroom" && <MushroomScene onBack={back} />}

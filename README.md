@@ -9,7 +9,8 @@
 
 | 장면 | 내용 |
 | --- | --- |
-| 입구 | 편의점 외관 |
+| 입구 | 편의점 외관 — 문을 누르면 입장 벨이 울린다 |
+| 온보딩 | 매장 안 — 조명이 켜지고 점원이 인사하며 과자 3종 POP 가 세워진다. 벨이 끝나면 BGM 과 함께 선반으로 |
 | 선반 | 과자 3종과 음료 냉장고  |
 | 감자 스틱 | 컵 속 감자 과자를 드래그해 접시 위에 쌓는 게임 |
 | 버섯 초콜릿 | 언덕에 돋아난 버섯의 갓을 떼어 먹는 게임 |
@@ -28,7 +29,7 @@ npm run preview   # 빌드 결과 미리보기
 
 | 파라미터 | 효과 |
 | --- | --- |
-| `?scene=shelf` | 입구를 건너뛰고 해당 장면으로 바로 진입 (`potato`, `mushroom`, `animals`) |
+| `?scene=shelf` | 입구를 건너뛰고 해당 장면으로 바로 진입 (`welcome`, `potato`, `mushroom`, `animals`) |
 | `?scene=potato&tower=5` | 감자 스틱 탑이 5층 쌓인 상태로 시작 |
 | `?fridge=open` | 음료 냉장고가 열린 상태로 시작 |
 
@@ -46,6 +47,7 @@ src/
   components/           두 장면 이상에서 쓰는 것 — TopBar, SidePanel, PriceTag
   scenes/
     entrance/           입구 — Entrance, StoreWindow(창·자동문), theme
+    welcome/            온보딩 — Welcome (벨소리 길이에 맞춘 애니메이션)
     shelf/              선반 — Shelf, Fascia, InfoPoster, RealPackage, DrinkFridge, BoxPile, products
     potato/             감자 스틱 — PotatoScene, Stick(3D 스틱), physics(탑 기하·안정도), theme
     mushroom/           버섯 초콜릿 — MushroomScene, parts(갓·줄기), hill(언덕 슬롯·곡선), theme

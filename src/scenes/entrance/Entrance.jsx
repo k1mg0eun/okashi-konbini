@@ -6,13 +6,14 @@ import { Interior, StoreWindow, DoorPanel } from "./StoreWindow.jsx";
 
 // 편의점 입구 — 문을 누르면 벨 + BGM과 함께 입장
 // 실제 편의점 정면처럼: 벽돌 처마 → 초록 띠 → 흰 간판 → 파란 선 → 유리창(위)·초록 패널(아래) → 보도 타일
-export default function Entrance({ onEnter }) {
+// onEnter: 문이 거의 열렸을 때(1.2초) — 온보딩으로 / onChimeEnd: 입장 벨이 끝나는 순간 — BGM 과 함께 선반으로
+export default function Entrance({ onEnter, onChimeEnd }) {
   const [opened, setOpened] = useState(false);
   function enter() {
     if (opened) return;
     setOpened(true);
-    playChimeThenBgm();
-    setTimeout(onEnter, 1200); // 문이 거의 열렸을 때 선반으로 전환
+    playChimeThenBgm().then(onChimeEnd);
+    setTimeout(onEnter, 1200);
   }
 
   // 처마·간판: 벽돌 → 초록 띠 → 흰 간판(로고) → 파란 선 → 벽돌

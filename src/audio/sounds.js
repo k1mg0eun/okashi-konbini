@@ -20,11 +20,18 @@ const bgm = new Audio(bgmUrl);
 bgm.loop = true;
 bgm.volume = 0.3;
 
+// 입장 벨 → 끝나면 BGM. 벨이 끝나는 순간에 resolve 되므로 화면 전환을 여기에 맞출 수 있다
+// (재생 자체가 실패해도 resolve 해서 온보딩에 갇히지 않게 한다)
 export function playChimeThenBgm() {
-  const chime = new Audio(chimeUrl);
-  chime.volume = 0.7;
-  chime.play();
-  chime.addEventListener("ended", () => bgm.play());
+  return new Promise((resolve) => {
+    const chime = new Audio(chimeUrl);
+    chime.volume = 0.7;
+    let done = false;
+    const finish = () => { if (done) return; done = true; bgm.play().catch(() => {}); resolve(); };
+    chime.addEventListener("ended", finish);
+    chime.addEventListener("error", finish);
+    chime.play().catch(finish);
+  });
 }
 
 export function playCrunch() {
