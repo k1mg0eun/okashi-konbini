@@ -7,6 +7,7 @@ import { rand, clamp } from "../../lib/math.js";
 import { FONT } from "../../theme/fonts.js";
 import { TopBar } from "../../components/TopBar.jsx";
 import { SidePanel, GAME_COLS, PANEL_BODY, PANEL_GROUP } from "../../components/SidePanel.jsx";
+import { UI_ZOOM } from "../../theme/layout.js";
 import { POTATO } from "./theme.js";
 import { CUP, PLATE_W, PLATE_H, TOWER_BOTTOM, CUP_ROWS, mkStick, LAYER_W, LAYER_H, LAYER_STEP, MAX_LAYERS, PLAY_H, SUPPORT, PLATE_SUPPORT, stability } from "./physics.js";
 import { Stick3D, Layer } from "./Stick.jsx";
@@ -34,12 +35,12 @@ export default function PotatoScene({ onBack }) {
   towerRef.current = tower; kRef.current = k; topRef.current = toppled;
   const setHold = (v) => { heldRef.current = typeof v === "function" ? v(heldRef.current) : v; setHeld(heldRef.current); };
 
-  // 화면 좌표 → 탑 기준 좌표 (플레이 영역이 scale(k) 되어 있으므로 되돌린다)
+  // 화면 좌표 → 탑 기준 좌표 (플레이 영역이 scale(k) 되어 있고 루트가 zoom 되어 있으므로 둘 다 되돌린다)
   function project(cx, cy) {
     const el = anchorRef.current;
     if (!el) return { x: 0, y: 0, over: false };
     const r = el.getBoundingClientRect();
-    const x = (cx - r.left) / kRef.current, y = (r.top - cy) / kRef.current;
+    const x = (cx - r.left) / (kRef.current * UI_ZOOM), y = (r.top - cy) / (kRef.current * UI_ZOOM);
     return { x, y, over: Math.abs(x) < 200 && y > -70 && y < 520 };
   }
 
@@ -110,7 +111,7 @@ export default function PotatoScene({ onBack }) {
   const pattern = <div style={{ position: "absolute", inset: 0, backgroundImage: `linear-gradient(45deg, ${POTATO.greenLite}22 25%, transparent 25%, transparent 75%, ${POTATO.greenLite}22 75%), linear-gradient(45deg, ${POTATO.greenLite}22 25%, transparent 25%, transparent 75%, ${POTATO.greenLite}22 75%)`, backgroundSize: "40px 40px", backgroundPosition: "0 0, 20px 20px", opacity: 0.6, pointerEvents: "none" }} />;
   const title = (
     <div>
-      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 3.6vw, 56px)", lineHeight: 1.05, margin: 0, color: POTATO.green, textShadow: `3px 3px 0 ${POTATO.cream}` }}>ポテト<br />スティック</h1>
+      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 4vw, 56px)", lineHeight: 1.05, margin: 0, color: POTATO.green, textShadow: `3px 3px 0 ${POTATO.cream}` }}>ポテト<br />スティック</h1>
       <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: POTATO.green, opacity: .8 }}>감자 스틱 탑 쌓기</div>
       <p style={{ margin: "34px 0 0", maxWidth: 320, fontSize: 17, lineHeight: 1.85, fontWeight: 700, wordBreak: "keep-all" }}>컵에서 과자를 드래그해 접시 위에 놓으세요.<br />놓은 자리 그대로 층이 쌓여요.<br />균형이 안 맞으면 와르르 무너지니 조심!</p>
     </div>
@@ -199,16 +200,16 @@ export default function PotatoScene({ onBack }) {
     </main>
   );
 
-  // 손에 들린 스틱 — 화면 좌표를 그대로 따라다닌다
+  // 손에 들린 스틱 — 화면 좌표를 따라다닌다 (fixed 요소도 zoom 을 받으므로 내부 픽셀로 환산)
   const inHand = held && (
-    <div style={{ position: "fixed", left: held.px, top: held.py, zIndex: 60, pointerEvents: "none", transform: `translate(-50%, -50%) scale(${k * (held.over ? 1 : .88)}) rotate(${held.over ? 0 : -16}deg)`, transition: "transform .18s", filter: "drop-shadow(0 8px 8px rgba(60,30,0,.3))" }}>
+    <div style={{ position: "fixed", left: held.px / UI_ZOOM, top: held.py / UI_ZOOM, zIndex: 60, pointerEvents: "none", transform: `translate(-50%, -50%) scale(${k * (held.over ? 1 : .88)}) rotate(${held.over ? 0 : -16}deg)`, transition: "transform .18s", filter: "drop-shadow(0 8px 8px rgba(60,30,0,.3))" }}>
       <Layer />
     </div>
   );
 
   return (
     <>
-      <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: POTATO.butter, color: POTATO.greenDeep, overflow: "hidden", cursor: held ? "grabbing" : "auto" }}>
+      <div className="scene" style={{ height: "100%", display: "grid", gridTemplateColumns: GAME_COLS, background: POTATO.butter, color: POTATO.greenDeep, overflow: "hidden", cursor: held ? "grabbing" : "auto" }}>
         <SidePanel bg="#FFF9DD" border={POTATO.green} color={POTATO.greenDeep}>
           <TopBar onBack={onBack} />
           <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>

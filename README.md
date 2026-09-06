@@ -40,7 +40,7 @@ src/
   main.jsx              진입점 — 전역 CSS 와 App 을 불러온다
   App.jsx               장면 상태 머신 + PC 전용 게이트
   styles/global.css     키프레임·재사용 클래스·접근성 설정
-  theme/                fonts.js(서체), colors.js(편의점 공통 색)
+  theme/                fonts.js(서체), colors.js(편의점 공통 색), layout.js(화면 배율 0.9)
   hooks/                useMedia(미디어 쿼리), useSize(ResizeObserver)
   lib/math.js           rand · clamp · lerp · mix
   audio/sounds.js       효과음·배경 음악 재생 함수

@@ -18,7 +18,7 @@ const RED = "#D0021B", POP_YELLOW = "#FFF07A";
 
 export default function Welcome() {
   return (
-    <div style={{ height: "100vh", background: KONBINI.wall, position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+    <div style={{ height: "100%", background: KONBINI.wall, position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
       {/* 페그보드 벽 */}
       <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(#D7DEDB 1.4px, transparent 1.8px)", backgroundSize: "18px 18px" }} />
       {/* 천장 조명 띠 */}
@@ -28,8 +28,8 @@ export default function Welcome() {
       <div style={{ position: "relative", zIndex: 2, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 34, padding: "0 24px 24px", animation: `welcomeOut 1.2s ease-in ${T.out}s forwards` }}>
         {/* 점원의 인사 말풍선 */}
         <div style={{ position: "relative", background: "#fff", border: `4px solid ${KONBINI.ink}`, borderRadius: 28, padding: "22px 48px 20px", boxShadow: "0 8px 0 rgba(0,0,0,.14)", textAlign: "center", animation: `welcomePop .55s cubic-bezier(.2,.9,.3,1.35) ${T.greet}s both` }}>
-          <div style={{ fontFamily: FONT.disp, fontSize: "clamp(44px, 5vw, 72px)", lineHeight: 1.1, color: KONBINI.blue, textShadow: `4px 4px 0 ${POP_YELLOW}`, whiteSpace: "nowrap" }}>いらっしゃいませ！</div>
-          <div style={{ marginTop: 8, fontSize: 14, fontWeight: 700, letterSpacing: ".22em", color: KONBINI.green }}>어서 오세요 · 과자 편의점</div>
+          <div style={{ fontFamily: FONT.disp, fontSize: "clamp(44px, 5.5vw, 72px)", lineHeight: 1.1, color: KONBINI.blue, textShadow: `4px 4px 0 ${POP_YELLOW}`, whiteSpace: "nowrap" }}>いらっしゃいませ！</div>
+          <div style={{ marginTop: 8, fontSize: 14, fontWeight: 700, letterSpacing: ".22em", color: KONBINI.green }}>어서 오세요!</div>
           {/* 말풍선 꼬리 */}
           <div style={{ position: "absolute", left: 56, bottom: -22, width: 0, height: 0, borderLeft: "14px solid transparent", borderRight: "14px solid transparent", borderTop: `22px solid ${KONBINI.ink}` }} />
           <div style={{ position: "absolute", left: 60, bottom: -15, width: 0, height: 0, borderLeft: "10px solid transparent", borderRight: "10px solid transparent", borderTop: "16px solid #fff" }} />

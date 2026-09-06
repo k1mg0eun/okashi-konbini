@@ -1,5 +1,7 @@
 /* 전역 스타일 — 키프레임, 재사용 클래스, 접근성 설정. 폰트는 index.html 에서 불러온다 */
 * { margin: 0; padding: 0; box-sizing: border-box; }
+/* 장면 높이는 vh 가 아니라 이 100% 체인을 탄다 — #root 에 zoom 이 걸려 있어 vh 는 배율만큼 줄어든다 */
+html, body, #root { height: 100%; }
 
 @keyframes rise { from { transform: translateY(70px) } to { transform: translateY(0) } }
 @keyframes fly { 0% { transform: translate(0,0) rotate(0deg) } 45% { transform: translate(var(--dx), -220px) rotate(80deg) } 100% { transform: translate(var(--dx), var(--dy)) rotate(90deg) } }

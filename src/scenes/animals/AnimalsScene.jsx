@@ -38,7 +38,7 @@ export default function AnimalsScene({ onBack }) {
 
   const title = (
     <div>
-      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 3.6vw, 56px)", lineHeight: 1.05, margin: 0, color: ANIMAL.yellow, textShadow: `3px 3px 0 ${ANIMAL.pinkDeep}` }}>どうぶつ<br />だあれ？</h1>
+      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 4vw, 56px)", lineHeight: 1.05, margin: 0, color: ANIMAL.yellow, textShadow: `3px 3px 0 ${ANIMAL.pinkDeep}` }}>どうぶつ<br />だあれ？</h1>
       <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: "rgba(255,255,255,.75)" }}>어떤 동물일까?</div>
       <p style={{ margin: "34px 0 0", maxWidth: 320, fontSize: 17, lineHeight: 1.85, fontWeight: 700, wordBreak: "keep-all" }}>그림자를 보고 동물을 맞혀 보세요!<br />잡고 돌려 보며 살펴본 뒤 정답을 골라주세요. 맞히면 정체가 공개돼요!</p>
     </div>
@@ -82,7 +82,7 @@ export default function AnimalsScene({ onBack }) {
   );
 
   return (
-    <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: bg, color: "#fff", overflow: "hidden" }}>
+    <div className="scene" style={{ height: "100%", display: "grid", gridTemplateColumns: GAME_COLS, background: bg, color: "#fff", overflow: "hidden" }}>
       <SidePanel bg={ANIMAL.pinkDeep} border={ANIMAL.yellow} color="#fff">
         <TopBar onBack={onBack} />
         <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>

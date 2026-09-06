@@ -5,6 +5,7 @@ import { rand, clamp, lerp, mix } from "../../lib/math.js";
 import { FONT } from "../../theme/fonts.js";
 import { TopBar } from "../../components/TopBar.jsx";
 import { SidePanel, GAME_COLS, PANEL_BODY, PANEL_GROUP } from "../../components/SidePanel.jsx";
+import { UI_ZOOM } from "../../theme/layout.js";
 import { MUSHROOM } from "./theme.js";
 import { HILL_SLOTS, N_CAPS, HILL, hillTopAt } from "./hill.js";
 import { CAP_RATIO, STEM_RATIO, ChocoCap, BiscuitStem } from "./parts.jsx";
@@ -38,8 +39,8 @@ export default function MushroomScene({ onBack }) {
 
   function start() { g.current = fresh(); setPhase("play"); }
 
-  // 포인터 위치 → 줄기 목표 x
-  const onPointer = (e) => { const r = e.currentTarget.getBoundingClientRect(); g.current.tx = e.clientX - r.left; };
+  // 포인터 위치 → 줄기 목표 x (화면 픽셀을 내부 픽셀로)
+  const onPointer = (e) => { const r = e.currentTarget.getBoundingClientRect(); g.current.tx = (e.clientX - r.left) / UI_ZOOM; };
 
   useEffect(() => {
     if (phase !== "play") return;
@@ -128,9 +129,9 @@ export default function MushroomScene({ onBack }) {
 
   const title = (
     <div>
-      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 3.6vw, 56px)", lineHeight: 1.05, margin: 0, color: MUSHROOM.choco, textShadow: `3px 3px 0 ${MUSHROOM.stem}` }}>きのこ<br />キャッチ</h1>
+      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 4vw, 56px)", lineHeight: 1.05, margin: 0, color: MUSHROOM.choco, textShadow: `3px 3px 0 ${MUSHROOM.stem}` }}>きのこ<br />キャッチ</h1>
       <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: MUSHROOM.choco, opacity: .75 }}>초코 버섯 받기</div>
-      <p style={{ margin: "34px 0 0", maxWidth: 340, fontSize: "clamp(13px, 1.1vw, 15.5px)", lineHeight: 1.9, fontWeight: 700, wordBreak: "keep-all" }}>초콜릿 갓을 비스킷 줄기로 받아보세요!<br />받을 때마다 버섯이 언덕에 심겨요.<br />밤이 될때까지 언덕을 가득 채워보세요!</p>
+      <p style={{ margin: "34px 0 0", maxWidth: 340, fontSize: "clamp(13px, 1.2vw, 15.5px)", lineHeight: 1.9, fontWeight: 700, wordBreak: "keep-all" }}>초콜릿 갓을 비스킷 줄기로 받아보세요!<br />받을 때마다 버섯이 언덕에 심겨요.<br />밤이 될때까지 언덕을 가득 채워보세요!</p>
     </div>
   );
   const score = (
@@ -218,7 +219,7 @@ export default function MushroomScene({ onBack }) {
   );
 
   return (
-    <div className="scene" style={{ height: "100vh", display: "grid", gridTemplateColumns: GAME_COLS, background: MUSHROOM.stem, color: MUSHROOM.ink, overflow: "hidden" }}>
+    <div className="scene" style={{ height: "100%", display: "grid", gridTemplateColumns: GAME_COLS, background: MUSHROOM.stem, color: MUSHROOM.ink, overflow: "hidden" }}>
       <SidePanel bg={MUSHROOM.stem} border={MUSHROOM.choco} color={MUSHROOM.ink}>
         <TopBar onBack={onBack} />
         <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>

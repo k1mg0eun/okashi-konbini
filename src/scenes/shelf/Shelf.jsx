@@ -77,9 +77,9 @@ export default function Shelf({ onOpen }) {
 
   // ── 얇은 파사드 + [안내 포스터 컬럼 | 곤돌라 선반 | 음료 냉장고] + 바닥 ──
   return (
-    <div className="scene" style={{ height: "100vh", background: KONBINI.wall, position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+    <div className="scene" style={{ height: "100%", background: KONBINI.wall, position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
       <Fascia />
-      <div style={{ position: "relative", flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "clamp(260px, 23vw, 560px) 1fr clamp(280px, 27vw, 600px)" }}>
+      <div style={{ position: "relative", flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "clamp(260px, 25.5vw, 560px) 1fr clamp(280px, 30vw, 600px)" }}>
         {pegboard}
         {/* ceiling light strip */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 10, background: "linear-gradient(180deg, #FFFFFF, #E9EDEB)", boxShadow: "0 2px 0 #C9D1CE, 0 12px 28px rgba(255,255,255,.9)", zIndex: 1 }} />

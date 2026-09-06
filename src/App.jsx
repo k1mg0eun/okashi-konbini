@@ -16,7 +16,7 @@ import { PKG_IMG, OPEN_IMG } from "./scenes/shelf/products.js";
 const DESKTOP_QUERY = "(min-width: 900px)";
 function DesktopOnly() {
   return (
-    <div className="scene" style={{ height: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: KONBINI.wall, color: KONBINI.ink, textAlign: "center" }}>
+    <div className="scene" style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: KONBINI.wall, color: KONBINI.ink, textAlign: "center" }}>
       <div style={{ maxWidth: 360, width: "100%", background: "#fff", border: `3px solid ${KONBINI.green}`, borderRadius: 6, padding: "28px 26px 26px", boxShadow: "0 4px 0 rgba(0,0,0,.12)" }}>
         <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 24, color: KONBINI.blue, lineHeight: 1 }}>おかしコンビニ</div>
         <div style={{ marginTop: 6, fontSize: 10, fontWeight: 700, color: KONBINI.green, letterSpacing: ".22em" }}>과자 편의점 · OKASHI KONBINI</div>
@@ -73,7 +73,7 @@ export default function App() {
   };
   if (!desktop) return <div style={{ fontFamily: FONT.body }}><DesktopOnly /></div>;
   return (
-    <div style={{ fontFamily: FONT.body, position: "relative", height: "100vh", overflow: "hidden" }}>
+    <div style={{ fontFamily: FONT.body, position: "relative", height: "100%", overflow: "hidden" }}>
       {render(shown)}
       <div style={{ position: "absolute", inset: 0, zIndex: 50, pointerEvents: "none", background: KONBINI.wall, opacity: curtain === "down" ? 1 : 0, visibility: curtain === "idle" ? "hidden" : "visible", transition: `opacity ${curtain === "down" ? DIP_IN : DIP_OUT}ms ${curtain === "down" ? "ease-in" : "ease-out"}` }} />
     </div>

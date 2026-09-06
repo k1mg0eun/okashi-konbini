@@ -44,7 +44,7 @@ export function DoorPanel({ side, opened, vertical, sticker }) {
       <div style={GLASS_REFLECT} />
       {/* 세로 로고 — 오른쪽 문 유리에 초록 글자 */}
       {vertical && side === "right" && (
-        <div style={{ position: "absolute", top: "7%", left: 16, writingMode: "vertical-rl", fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: "clamp(26px, 2.5vw, 38px)", color: KONBINI.green, letterSpacing: ".16em", textShadow: "0 1px 0 rgba(255,255,255,.8)" }}>おかしコンビニ</div>
+        <div style={{ position: "absolute", top: "7%", left: 16, writingMode: "vertical-rl", fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: "clamp(26px, 2.8vw, 38px)", color: KONBINI.green, letterSpacing: ".16em", textShadow: "0 1px 0 rgba(255,255,255,.8)" }}>おかしコンビニ</div>
       )}
       {/* 「営業中」 팻말 — 왼쪽 문 유리에 흡착 고리로 매달려 살짝 흔들린다 */}
       {sticker && side === "left" && (
@@ -54,9 +54,9 @@ export function DoorPanel({ side, opened, vertical, sticker }) {
             {/* 끈 */}
             <div style={{ position: "absolute", left: -1, top: 4, width: 2, height: 30, background: "#8A7A5A" }} />
             {/* 팻말 */}
-            <div style={{ position: "absolute", top: 32, left: "50%", transform: "translateX(-50%)", width: "max(96px, min(150px, 9vw))", background: "#FFFDF6", border: "3px solid #2B2B2B", borderRadius: 6, padding: "9px 8px 8px", textAlign: "center", fontFamily: "'Noto Sans JP', sans-serif", boxShadow: "0 3px 6px rgba(0,0,0,.25)" }}>
-              <div style={{ fontWeight: 900, fontSize: "clamp(20px, 2vw, 30px)", lineHeight: 1, color: "#D0021B", letterSpacing: ".04em", whiteSpace: "nowrap" }}>営業中</div>
-              <div style={{ marginTop: 6, paddingTop: 5, borderTop: "2px solid #2B2B2B", fontWeight: 900, fontSize: "clamp(10px, .95vw, 13px)", color: KONBINI.blue, letterSpacing: ".18em", whiteSpace: "nowrap" }}>24時間</div>
+            <div style={{ position: "absolute", top: 32, left: "50%", transform: "translateX(-50%)", width: "max(96px, min(150px, 10vw))", background: "#FFFDF6", border: "3px solid #2B2B2B", borderRadius: 6, padding: "9px 8px 8px", textAlign: "center", fontFamily: "'Noto Sans JP', sans-serif", boxShadow: "0 3px 6px rgba(0,0,0,.25)" }}>
+              <div style={{ fontWeight: 900, fontSize: "clamp(20px, 2.2vw, 30px)", lineHeight: 1, color: "#D0021B", letterSpacing: ".04em", whiteSpace: "nowrap" }}>営業中</div>
+              <div style={{ marginTop: 6, paddingTop: 5, borderTop: "2px solid #2B2B2B", fontWeight: 900, fontSize: "clamp(10px, 1.05vw, 13px)", color: KONBINI.blue, letterSpacing: ".18em", whiteSpace: "nowrap" }}>24時間</div>
             </div>
           </div>
         </div>

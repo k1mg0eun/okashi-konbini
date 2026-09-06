@@ -26,7 +26,7 @@ export default function Entrance({ onEnter, onChimeEnd }) {
           <div style={{ width: 60, height: 24, background: KONBINI.green, borderRadius: 3 }} />
           <div style={{ width: 60, height: 24, background: KONBINI.blue, borderRadius: 3 }} />
         </div>
-        <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: "clamp(40px, 4.6vw, 66px)", color: ENTRANCE.navy, letterSpacing: "-.01em", lineHeight: 1 }}>おかしコンビニ</div>
+        <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: "clamp(40px, 5.1vw, 66px)", color: ENTRANCE.navy, letterSpacing: "-.01em", lineHeight: 1 }}>おかしコンビニ</div>
       </div>
       <div style={{ height: 8, background: KONBINI.blue }} />
       <div style={{ height: 12, ...BRICK }} />
@@ -53,17 +53,17 @@ export default function Entrance({ onEnter, onChimeEnd }) {
   );
 
   return (
-    <div className="scene" style={{ height: "100vh", background: "linear-gradient(180deg, #CFE4F5, #EAF3FA)", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+    <div className="scene" style={{ height: "100%", background: "linear-gradient(180deg, #CFE4F5, #EAF3FA)", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
       {/* 하늘 */}
-      <div style={{ flex: "0 0 9vh" }} />
+      <div style={{ flex: "0 0 9%" }} />
       {fascia}
       {/* 정면: [유리창 | 자동문 | 유리창] */}
-      <div style={{ flex: 1, minHeight: 0, position: "relative", background: "#B4BEC3", padding: 0, display: "grid", gridTemplateColumns: "1fr clamp(380px, 30vw, 540px) 1fr", columnGap: 10, alignItems: "stretch" }}>
+      <div style={{ flex: 1, minHeight: 0, position: "relative", background: "#B4BEC3", padding: 0, display: "grid", gridTemplateColumns: "1fr clamp(380px, 33.3vw, 540px) 1fr", columnGap: 10, alignItems: "stretch" }}>
         <StoreWindow lit={opened} shelves={0} />
         {door}
         <StoreWindow lit={opened} shelves={0} />
       </div>
-      {sidewalk("13vh")}
+      {sidewalk("13%")}
     </div>
   );
 }
