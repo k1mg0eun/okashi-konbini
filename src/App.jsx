@@ -15,13 +15,26 @@ import { PKG_IMG, OPEN_IMG } from "./scenes/shelf/products.js";
 // 화면 폭이 900px 미만(모바일·태블릿·좁은 창)이면 게임 대신 안내만 보여준다
 const DESKTOP_QUERY = "(min-width: 900px)";
 function DesktopOnly() {
+  // 입구 자동문에 달린 「営業中」 팻말과 같은 만듦새 — 유리 위 흡착 고리에 끈으로 매달려 살짝 흔들린다
   return (
-    <div className="scene" style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: KONBINI.wall, color: KONBINI.ink, textAlign: "center" }}>
-      <div style={{ maxWidth: 360, width: "100%", background: "#fff", border: `3px solid ${KONBINI.green}`, borderRadius: 6, padding: "28px 26px 26px", boxShadow: "0 4px 0 rgba(0,0,0,.12)" }}>
-        <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 24, color: KONBINI.blue, lineHeight: 1 }}>おかしコンビニ</div>
-        <div style={{ marginTop: 6, fontSize: 10, fontWeight: 700, color: KONBINI.green, letterSpacing: ".22em" }}>과자 편의점 · OKASHI KONBINI</div>
-        <div style={{ margin: "22px 0 0", fontFamily: FONT.disp, fontSize: 22, color: KONBINI.green }}>PCでどうぞ</div>
-        <p style={{ margin: "10px 0 0", fontSize: 14, fontWeight: 700, lineHeight: 1.7, wordBreak: "keep-all" }}>이 편의점은 PC에서만 영업 중이에요.<br />큰 화면으로 다시 방문해 주세요!</p>
+    <div style={{ height: "100%", position: "relative", overflow: "hidden", background: "linear-gradient(180deg, #E4EEF3, #CFDEE6)", color: KONBINI.ink }}>
+      {/* 유리 반사 */}
+      <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(115deg, transparent 0 140px, rgba(255,255,255,.35) 140px 170px)", pointerEvents: "none" }} />
+      {/* 매달린 팻말 */}
+      <div style={{ position: "absolute", left: "50%", top: "22%", width: 0, height: 0 }}>
+        {/* 흡착 고리 */}
+        <div style={{ position: "absolute", left: -9, top: -9, width: 18, height: 18, borderRadius: "50%", background: "radial-gradient(circle at 40% 35%, #F4F7F6, #9AA5A1)", boxShadow: "0 1px 3px rgba(0,0,0,.35)", zIndex: 2 }} />
+        <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", animation: "swing 3.2s ease-in-out infinite" }}>
+          {/* 끈 */}
+          <div style={{ position: "absolute", left: -1, top: 6, width: 2, height: 46, background: "#8A7A5A" }} />
+          {/* 팻말 */}
+          <div style={{ position: "absolute", top: 50, left: "50%", transform: "translateX(-50%)", width: "min(300px, 84vw)", background: "#FFFDF6", border: "3px solid #2B2B2B", borderRadius: 8, padding: "18px 16px 16px", textAlign: "center", fontFamily: "'Noto Sans JP', sans-serif", boxShadow: "0 4px 10px rgba(0,0,0,.25)" }}>
+            <div style={{ fontWeight: 900, fontSize: 12, color: KONBINI.blue, letterSpacing: ".18em", whiteSpace: "nowrap" }}>おかしコンビニ</div>
+            <div style={{ marginTop: 10, fontWeight: 900, fontSize: "clamp(34px, 11vw, 44px)", lineHeight: 1, color: "#D0021B", letterSpacing: ".04em", whiteSpace: "nowrap" }}>PC専用</div>
+            <div style={{ marginTop: 10, paddingTop: 8, borderTop: "2px solid #2B2B2B", fontWeight: 900, fontSize: 13, color: KONBINI.blue, letterSpacing: ".18em", whiteSpace: "nowrap" }}>スマホは おやすみ中</div>
+            <p style={{ margin: "10px 0 0", fontFamily: FONT.body, fontSize: 12.5, fontWeight: 700, lineHeight: 1.65, color: KONBINI.ink, wordBreak: "keep-all" }}>이 편의점은 PC에서만 영업 중이에요.<br />큰 화면으로 다시 방문해 주세요!</p>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -71,7 +84,7 @@ export default function App() {
     if (key === "animals") return <AnimalsScene onBack={back} />;
     return null;
   };
-  if (!desktop) return <div style={{ fontFamily: FONT.body }}><DesktopOnly /></div>;
+  if (!desktop) return <div style={{ fontFamily: FONT.body, height: "100%" }}><DesktopOnly /></div>;
   return (
     <div style={{ fontFamily: FONT.body, position: "relative", height: "100%", overflow: "hidden" }}>
       {render(shown)}
