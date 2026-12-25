@@ -16,7 +16,9 @@ import capMissUrl from "../assets/sounds/mushroom-miss.wav";     // 버섯 갓 �
 
 // BGM은 앱 전체에서 하나만 존재해야 하므로 모듈 레벨에 둔다.
 // (컴포넌트 안에서 만들면 리렌더링·씬 전환마다 새로 생길 수 있음)
-const bgm = new Audio(bgmUrl);
+const bgm = new Audio();
+bgm.preload = "none"; // 3MB 라 첫 화면과 경쟁하지 않게, 입장 벨이 울리는 동안 받는다
+bgm.src = bgmUrl;
 bgm.loop = true;
 bgm.volume = 0.3;
 
@@ -26,6 +28,8 @@ export function playChimeThenBgm() {
   return new Promise((resolve) => {
     const chime = new Audio(chimeUrl);
     chime.volume = 0.7;
+    bgm.preload = "auto";
+    bgm.load();
     let done = false;
     const finish = () => { if (done) return; done = true; bgm.play().catch(() => {}); resolve(); };
     chime.addEventListener("ended", finish);

@@ -1,3 +1,4 @@
+import { KONBINI } from "../../theme/colors.js";
 import { useState, useMemo } from "react";
 import { playRight, playWrong, playClear } from "../../audio/sounds.js";
 import { FONT } from "../../theme/fonts.js";
@@ -57,7 +58,7 @@ export default function AnimalsScene({ onBack }) {
           const isWrong = wrongPick === a.name;
           return (
             // 비스킷에 이름이 눌러 찍힌 모양 — 실제 과자에도 동물 이름이 영어로 찍혀 있다
-            <button key={a.name} className="btn" data-silent onClick={() => pick(a)} style={{ background: isRight ? ANIMAL.yellow : isWrong ? ANIMAL.pinkDeep : ANIMAL.biscuit, color: isWrong ? "#fff" : isRight ? ANIMAL.ink : ANIMAL.biscuitInk, border: `3px solid ${isWrong ? "#fff" : ANIMAL.biscuitDeep}`, borderRadius: "16px 13px 18px 12px", fontFamily: FONT.disp, fontWeight: 400, fontSize: 23, padding: "15px 10px 17px", textShadow: isRight || isWrong ? "none" : "0 1px 0 rgba(255,255,255,.55)", whiteSpace: "nowrap" }}>{a.name}</button>
+            <button key={a.name} className="btn" data-silent onClick={() => pick(a)} style={{ background: isRight ? ANIMAL.yellow : isWrong ? ANIMAL.pinkDeep : ANIMAL.biscuit, color: isWrong ? "#fff" : isRight ? ANIMAL.ink : ANIMAL.biscuitInk, border: `4px solid ${KONBINI.ink}`, fontFamily: FONT.disp, fontWeight: 400, fontSize: 23, padding: "15px 10px 17px", textShadow: isRight || isWrong ? "none" : "0 1px 0 rgba(255,255,255,.55)", whiteSpace: "nowrap" }}>{a.name}</button>
           );
         })}
       </div>

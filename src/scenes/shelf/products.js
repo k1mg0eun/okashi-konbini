@@ -1,10 +1,10 @@
 // 선반에 진열되는 과자 3종 — 포장 이미지, 크기, 가격표 정보
-import CUP_IMG from "../../assets/cup.png";
-import CUP_OPEN_IMG from "../../assets/cup-open.png";
-import MUSH_IMG from "../../assets/mushroom.png";
-import MUSH_OPEN_IMG from "../../assets/mushroom-open.png";
-import ANIM_IMG from "../../assets/animals.png";
-import ANIM_OPEN_IMG from "../../assets/animals-open.png";
+import CUP_IMG from "../../assets/cup.webp";
+import CUP_OPEN_IMG from "../../assets/cup-open.webp";
+import MUSH_IMG from "../../assets/mushroom.webp";
+import MUSH_OPEN_IMG from "../../assets/mushroom-open.webp";
+import ANIM_IMG from "../../assets/animals.webp";
+import ANIM_OPEN_IMG from "../../assets/animals-open.webp";
 
 export const PKG_IMG = { potato: CUP_IMG, mushroom: MUSH_IMG, animals: ANIM_IMG };
 export const OPEN_IMG = { potato: CUP_OPEN_IMG, mushroom: MUSH_OPEN_IMG, animals: ANIM_OPEN_IMG };

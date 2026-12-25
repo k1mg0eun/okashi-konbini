@@ -1,2 +1,4 @@
-// 편의점 공통 색 — 간판 초록·파랑·네이비, 잉크, 벽
-export const KONBINI = { green: "#00A040", blue: "#0068B7", navy: "#1F3D8C", ink: "#1F2A33", wall: "#F1F4F2", shelf: "#FFFFFF" };
+// 가게 색 — 과자 포장에서 뽑은 색을 먹선과 함께 평평하게만 쓴다 (그라데이션·흐린 그림자 없이)
+export const KONBINI = { green: "#1F8F4A", blue: "#1D5FB4", red: "#E23B25", yellow: "#F9CC3D", cream: "#FFF4DA", sky: "#9CD3E8", kraft: "#D29A5B", brown: "#4B3029", ink: "#1F1A17", wall: "#F9CC3D" };
+// 먹선 — 큰 윤곽은 굵게, 안쪽 디테일은 가늘게
+export const inkLine = (w = 4) => ({ stroke: KONBINI.ink, strokeWidth: w, strokeLinejoin: "round", strokeLinecap: "round" });

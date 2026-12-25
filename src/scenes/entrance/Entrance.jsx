@@ -1,66 +1,48 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { playChimeThenBgm } from "../../audio/sounds.js";
-import { KONBINI } from "../../theme/colors.js";
-import { StoreLogo } from "../../components/StoreLogo.jsx";
-import { ENTRANCE, BRICK, GLASS_REFLECT } from "./theme.js";
-import { Interior, StoreWindow, DoorPanel } from "./StoreWindow.jsx";
+import { useSize } from "../../hooks/useSize.js";
+import { KONBINI as C, inkLine } from "../../theme/colors.js";
+import { FONT } from "../../theme/fonts.js";
+import { Street, STAGE, DOOR } from "./Street.jsx";
+
+// 자동문 한 짝 — 풍경과 따로 떨어진 층이라, 열릴 때 풍경 전체를 다시 그리지 않는다
+function Door({ side, opened }) {
+  const left = side === "left", w = DOOR.w / 2, h = DOOR.h;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className={`doorLeaf${opened ? " opened" : ""}`} style={{ [side]: 0, "--to": left ? -1 : 1 }} aria-hidden="true">
+      <rect x="2.5" y="2.5" width={w - 5} height={h - 5} fill={C.green} {...inkLine(5)} />
+      <rect x="14" y="14" width={w - 28} height={h - 40} fill="#CFEAF0" {...inkLine(3.5)} />
+      <path d={left ? "M44 16 H70 L16 160 V96 Z" : "M70 16 H96 L18 224 V160 Z"} fill="#fff" opacity=".6" />
+      <rect x={left ? w - 32 : 22} y="112" width="9" height="78" rx="4.5" fill={C.yellow} {...inkLine(2.5)} />
+      {left && <><circle cx="54" cy="84" r="27" fill={C.red} {...inkLine(3)} /><text x="54" y="92" textAnchor="middle" fontFamily={FONT.body} fontWeight="900" fontSize="22" fill="#fff">自動</text></>}
+    </svg>
+  );
+}
 
 // 편의점 입구 — 문을 누르면 벨 + BGM과 함께 입장
-// 실제 편의점 정면처럼: 벽돌 처마 → 초록 띠 → 흰 간판 → 파란 선 → 유리창(위)·초록 패널(아래) → 보도 타일
 // onEnter: 문이 거의 열렸을 때(1.2초) — 온보딩으로 / onChimeEnd: 입장 벨이 끝나는 순간 — BGM 과 함께 선반으로
 export default function Entrance({ onEnter, onChimeEnd }) {
   const [opened, setOpened] = useState(false);
+  const ref = useRef(null);
+  const { w, h } = useSize(ref);
+  const k = Math.min(w / STAGE.w, h / STAGE.h); // 풍경이 다 보이는 배율. 남는 자리는 이어 그린 풍경이 채운다
   function enter() {
     if (opened) return;
     setOpened(true);
     playChimeThenBgm().then(onChimeEnd);
     setTimeout(onEnter, 1200);
   }
-
-  // 처마·간판: 벽돌 → 초록 띠 → 흰 간판(로고) → 파란 선 → 벽돌
-  const fascia = (
-    <div style={{ flexShrink: 0, position: "relative", zIndex: 2, boxShadow: "0 6px 14px rgba(0,0,0,.18)" }}>
-      <div style={{ height: 16, ...BRICK }} />
-      <div style={{ height: 34, background: KONBINI.green }} />
-      <div style={{ height: 112, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <StoreLogo size="clamp(40px, 5.1vw, 66px)" />
-      </div>
-      <div style={{ height: 8, background: KONBINI.blue }} />
-      <div style={{ height: 12, ...BRICK }} />
-    </div>
-  );
-
-  // 자동문 구역 — 위쪽 유리 트랜섬 + 두 짝의 문. 문 뒤로 매장 내부가 보인다
-  const door = (
-    <div onClick={enter} role="button" data-silent aria-label="편의점 입장" style={{ position: "relative", height: "100%", border: `7px solid ${ENTRANCE.frame}`, borderBottom: 0, background: ENTRANCE.frameDark, overflow: "hidden", cursor: opened ? "default" : "pointer" }}>
-      <Interior lit={opened} shelves={0} />
-      {/* 트랜섬(문 위 고정 유리) */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: "17%", borderBottom: `7px solid ${ENTRANCE.frame}`, overflow: "hidden" }}><div style={GLASS_REFLECT} /></div>
-      {/* 문 두 짝 */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: "17%", bottom: 0, overflow: "hidden" }}>
-        <DoorPanel side="left" opened={opened} sticker />
-        <DoorPanel side="right" opened={opened} vertical />
-      </div>
-    </div>
-  );
-
-  // 보도 — 킥플레이트 + 밝은 회색 타일
-  const sidewalk = (h) => (
-    <div style={{ position: "relative", zIndex: 3, height: h, flexShrink: 0, background: "#DDE3E0", backgroundImage: "linear-gradient(180deg, #8F9A96 0 9px, #C9D1CE 9px 12px, transparent 12px), linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px), linear-gradient(180deg, rgba(0,0,0,.07) 1px, transparent 1px)", backgroundSize: "100% 100%, 64px 64px, 64px 64px", boxShadow: "inset 0 12px 16px -10px rgba(0,0,0,.28)" }} />
-  );
-
   return (
-    <div className="scene" style={{ height: "100%", background: "linear-gradient(180deg, #CFE4F5, #EAF3FA)", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-      {/* 하늘 */}
-      <div style={{ flex: "0 0 9%" }} />
-      {fascia}
-      {/* 정면: [유리창 | 자동문 | 유리창] */}
-      <div style={{ flex: 1, minHeight: 0, position: "relative", background: "#B4BEC3", padding: 0, display: "grid", gridTemplateColumns: "1fr clamp(380px, 33.3vw, 540px) 1fr", columnGap: 10, alignItems: "stretch" }}>
-        <StoreWindow lit={opened} shelves={0} />
-        {door}
-        <StoreWindow lit={opened} shelves={0} />
-      </div>
-      {sidewalk("13%")}
+    <div ref={ref} className="scene" style={{ height: "100%", background: C.yellow, position: "relative", overflow: "hidden" }}>
+      {k > 0 && (
+        <div style={{ position: "absolute", left: (w - STAGE.w * k) / 2, bottom: 0, width: STAGE.w * k, height: STAGE.h * k }}>
+          <Street />
+          <button type="button" className="shopDoor" data-silent onClick={enter} aria-label="편의점 입장" style={{ position: "absolute", left: DOOR.x * k, top: DOOR.y * k, width: DOOR.w * k, height: DOOR.h * k, cursor: opened ? "default" : "pointer" }}>
+            <Door side="left" opened={opened} />
+            <Door side="right" opened={opened} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

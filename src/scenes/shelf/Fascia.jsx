@@ -5,10 +5,9 @@ import { StoreLogo } from "../../components/StoreLogo.jsx";
 export function Fascia() {
   return (
     <div style={{ position: "relative", zIndex: 2, flexShrink: 0 }}>
-      <div style={{ height: 8, background: "linear-gradient(180deg, #CFD6D3, #B7C0BC)" }} />
-      <div style={{ height: 18, background: KONBINI.green }} />
-      <div style={{ background: "#fff", padding: "14px 24px" }}><StoreLogo size={34} /></div>
-      <div style={{ height: 6, background: KONBINI.blue }} />
+      <div style={{ height: 20, background: KONBINI.green, borderBottom: `4px solid ${KONBINI.ink}` }} />
+      <div style={{ background: "#fff", padding: "13px 28px 14px" }}><StoreLogo size={36} /></div>
+      <div style={{ height: 20, background: KONBINI.blue, border: `solid ${KONBINI.ink}`, borderWidth: "4px 0" }} />
     </div>
   );
 }

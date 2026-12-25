@@ -1,3 +1,4 @@
+import { KONBINI } from "../../theme/colors.js";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { playCapCatch, playCapMiss, playClear } from "../../audio/sounds.js";
 import { useSize } from "../../hooks/useSize.js";
@@ -107,8 +108,7 @@ export default function MushroomScene({ onBack }) {
   }, [phase]);
 
   const t = s.t;
-  const { top: skyTop, bot: skyBot } = skyAt(t);
-  const skyBg = `linear-gradient(180deg, ${skyTop}, ${skyBot})`;
+  const { top: skyBg, bot: skyBot } = skyAt(t);
   const nightAmt = clamp((t - DUSK) / (1 - DUSK), 0, 1); // 별·달·언덕 어두워짐
   const { w: W, h: H } = measure();
   const groundY = H * (1 - HILL) + 6; // 해·달 궤도의 지평선 기준
@@ -128,18 +128,18 @@ export default function MushroomScene({ onBack }) {
   const sky = (
     <>
       {/* 별 — 해질녘부터 서서히 */}
-      {stars.map((st) => <div key={st.id} style={{ position: "absolute", left: `${st.x}%`, top: `${st.y}%`, width: st.s, height: st.s, borderRadius: "50%", background: "#FFF8D6", opacity: nightAmt * (0.55 + 0.45 * Math.sin((performance.now() / 600) + st.d)), boxShadow: "0 0 6px #FFF8D6" }} />)}
+      {stars.map((st) => <div key={st.id} style={{ position: "absolute", left: `${st.x}%`, top: `${st.y}%`, width: st.s, height: st.s, borderRadius: "50%", background: "#FFF8D6", opacity: nightAmt * (0.55 + 0.45 * Math.sin((performance.now() / 600) + st.d)) }} />)}
       {/* 해 */}
-      <div style={{ position: "absolute", left: sunX, top: sunY, width: sunSize, height: sunSize, borderRadius: "50%", background: t > 0.4 ? "#FFB347" : "#FFF07A", boxShadow: t > 0.4 ? "0 0 50px #FF9E4A99" : "0 0 60px #FFE24A", opacity: sunFade }} />
+      <div style={{ position: "absolute", left: sunX, top: sunY, width: sunSize, height: sunSize, borderRadius: "50%", background: t > 0.4 ? KONBINI.red : "#fff", border: `5px solid ${KONBINI.ink}`, opacity: sunFade }} />
       {/* 달 */}
-      <div style={{ position: "absolute", left: `${lerp(6, 18, moonT)}%`, top: moonY, width: sunSize * 0.7, height: sunSize * 0.7, borderRadius: "50%", background: "#FFF6CC", boxShadow: `inset ${-sunSize * 0.16}px ${-sunSize * 0.08}px 0 ${mix("#2C2A5E", "#5B4A8A", 0.4)}, 0 0 40px #FFF6CC66`, opacity: clamp(moonT * 2, 0, 1) }} />
+      <div style={{ position: "absolute", left: `${lerp(6, 18, moonT)}%`, top: moonY, width: sunSize * 0.7, height: sunSize * 0.7, borderRadius: "50%", background: "#FFF6CC", boxShadow: `inset ${-sunSize * 0.16}px ${-sunSize * 0.08}px 0 ${mix("#2C2A5E", "#5B4A8A", 0.4)}`, opacity: clamp(moonT * 2, 0, 1) }} />
     </>
   );
 
   // 뒷산 — 과자 상자 그림처럼 겹겹이 놓인 산. 하늘색이 섞여 멀어 보이고, 밤이 되면 같이 어두워진다
-  const farHill = (left, width, height, amt) => <div style={{ position: "absolute", left, width, height, bottom: 0, borderRadius: "50% 50% 0 0 / 100% 100% 0 0", background: mix(mix(MUSHROOM.grassDeep, MUSHROOM.night, nightAmt * 0.45), skyBot, amt), pointerEvents: "none" }} />;
+  const farHill = (left, width, height, amt) => <div style={{ position: "absolute", left, width, height, bottom: 0, borderRadius: "50% 50% 0 0 / 100% 100% 0 0", border: `5px solid ${KONBINI.ink}`, background: mix(mix(MUSHROOM.grassDeep, MUSHROOM.night, nightAmt * 0.45), skyBot, amt), pointerEvents: "none" }} />;
   const hill = (
-    <div style={{ position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: `${HILL * 100}%`, background: MUSHROOM.grass, borderRadius: "50% 50% 0 0 / 30% 30% 0 0", zIndex: 1 }}>
+    <div style={{ position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: `${HILL * 100}%`, background: MUSHROOM.grass, borderRadius: "50% 50% 0 0 / 30% 30% 0 0", boxShadow: `0 -5px 0 ${KONBINI.ink}`, zIndex: 1 }}>
       <div style={{ position: "absolute", inset: 0, borderRadius: "inherit", background: "#141438", opacity: nightAmt * 0.45 }} />
       {/* 심은 버섯들 — 고정 슬롯에 채워짐. 언덕 div 가 화면보다 20% 넓게(-10%~) 깔려 있어서 화면 % → 언덕 % 로 환산 */}
       {s.planted.map((m) => {
@@ -161,15 +161,15 @@ export default function MushroomScene({ onBack }) {
       {s.hold > 0 && <ChocoCap w={capW} style={{ position: "absolute", left: (stemW - capW) / 2, top: -(capH - OVERLAP), animation: "openPopL .3s ease-out both" }} />}
     </div>
   );
-  const falling = s.caps.map((c) => <div key={c.id} style={{ position: "absolute", left: c.x - capW / 2, top: c.y, transform: `rotate(${c.rot}deg)`, zIndex: 3, filter: "drop-shadow(0 6px 6px rgba(0,0,0,.25))" }}><ChocoCap w={capW} /></div>);
+  const falling = s.caps.map((c) => <div key={c.id} style={{ position: "absolute", left: c.x - capW / 2, top: c.y, transform: `rotate(${c.rot}deg)`, zIndex: 3 }}><ChocoCap w={capW} /></div>);
   const crumbs = s.crumbs.map((p) => <div key={p.id} style={{ position: "absolute", left: p.x, top: p.y, width: p.size, height: p.size, borderRadius: "40%", background: MUSHROOM.choco, opacity: clamp(p.life * 2, 0, 1), zIndex: 3 }} />);
 
   const overlayWrap = { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: `${HILL * 60}%`, zIndex: 5, pointerEvents: "none" };
-  const overlayCard = { textAlign: "center", background: MUSHROOM.stem, border: `4px solid ${MUSHROOM.choco}`, borderRadius: 6, padding: "28px 40px 30px", color: MUSHROOM.choco, minWidth: 340, pointerEvents: "auto", wordBreak: "keep-all" };
+  const overlayCard = { textAlign: "center", background: MUSHROOM.stem, border: `5px solid ${KONBINI.ink}`, padding: "28px 40px 30px", color: MUSHROOM.choco, minWidth: 340, pointerEvents: "auto", wordBreak: "keep-all" };
   const bigBtn = { marginTop: 20, background: MUSHROOM.choco, color: MUSHROOM.stem, fontSize: 19, padding: "12px 32px" };
   const ready = phase === "ready" && (
     <div style={overlayWrap}><div style={overlayCard}>
-      <div style={{ fontFamily: FONT.hand, fontSize: 30, lineHeight: 1.3 }}>마우스를 좌우로 움직여<br />초콜릿 갓을 받으세요</div>
+      <div style={{ fontFamily: FONT.disp, fontSize: 29, lineHeight: 1.35 }}>마우스를 좌우로 움직여<br />초콜릿 갓을 받으세요</div>
       <button className="btn" onClick={start} style={bigBtn}>시작하기</button>
     </div></div>
   );

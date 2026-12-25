@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import CUP_REAL_IMG from "../../assets/cup-real.png"; // 실제 컵 사진 (살짝 위에서, 배경 투명)
-import PLATE_IMG from "../../assets/plate.png";       // 접시 (1028×397, 배경 투명)
+import CUP_EMPTY_IMG from "../../assets/cup-empty.webp"; // 뚜껑을 연 빈 컵 — 선반의 컵과 같은 그림
+import PLATE_IMG from "../../assets/plate.svg";              // 접시 (1028×397)
 import { playStickGrab, playStickPlace, playStickTopple, playClear } from "../../audio/sounds.js";
 import { useSize } from "../../hooks/useSize.js";
 import { rand, clamp } from "../../lib/math.js";
@@ -11,6 +11,9 @@ import { POTATO } from "./theme.js";
 import { CUP, PLATE_W, PLATE_H, TOWER_BOTTOM, CUP_ROWS, mkStick, LAYER_W, LAYER_H, LAYER_STEP, MAX_LAYERS, PLAY_H, SUPPORT, PLATE_SUPPORT, stability } from "./physics.js";
 import { Stick3D, Layer } from "./Stick.jsx";
 import { TagPanel } from "./TagPanel.jsx";
+
+// 컵 앞면 — 입구 타원의 아래쪽 호부터 바닥까지
+const CUP_FRONT = `path("M0 ${CUP.cy} H${CUP.cx - CUP.rx} A${CUP.rx} ${CUP.ry} 0 0 0 ${CUP.cx + CUP.rx} ${CUP.cy} H${CUP.w} V${CUP.h} H0 Z")`;
 
 // 감자 스틱 탑 쌓기 — 컵에서 스틱을 드래그해 접시 위에 쌓는다. 무게중심이 지지 폭을 벗어나면 무너진다
 export default function PotatoScene({ onBack }) {
@@ -110,12 +113,14 @@ export default function PotatoScene({ onBack }) {
   const play = (
     <main style={{ position: "relative", visibility: aw ? "visible" : "hidden", display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "end", width: PLAY_W, height: PLAY_H, padding: "0 24px", transform: `scale(${k})`, transformOrigin: "center center", flexShrink: 0, touchAction: "none" }}>
       {/* 시식대 — 컵과 접시가 놓이는 상판. 플레이 영역 밖까지 넉넉히 뻗어 화면 끝까지 채운다 */}
-      <div style={{ position: "absolute", left: -2000, right: -2000, top: 400, height: 2000, background: POTATO.cream, borderTop: `3px solid ${POTATO.creamDeep}`, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", left: -2000, right: -2000, top: 400, height: 2000, background: POTATO.cream, borderTop: "5px solid #1F1A17", pointerEvents: "none" }} />
       <div style={{ position: "relative", height: 420, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
         <div onClick={shake} role="button" aria-label="컵 흔들기" style={{ position: "relative", width: CUP.w, height: CUP.h, animation: rattle ? "rattle .12s linear 4" : "none", cursor: "pointer" }}>
           {/* 바닥 그림자 */}
-          <div style={{ position: "absolute", left: "8%", right: "8%", bottom: 4, height: 26, borderRadius: "50%", background: "radial-gradient(ellipse at 50% 50%, rgba(60,30,0,.28), rgba(60,30,0,0) 70%)" }} />
-          {/* 스틱: 컵 뒤에 세 줄로 서 있고, 각 스틱은 포인터 따라 기울어지는 3D */}
+          <div style={{ position: "absolute", left: "8%", right: "8%", bottom: 4, height: 26, borderRadius: "50%", background: POTATO.creamDeep }} />
+          {/* 컵 전체 — 입구 안쪽이 보인다 */}
+          <img src={CUP_EMPTY_IMG} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
+          {/* 스틱: 컵 안에 세 줄로 서 있고, 각 스틱은 포인터 따라 기울어지는 3D */}
           <div style={{ position: "absolute", left: CUP.cx, top: CUP.cy, width: 0, height: 0 }}>
             {cupSticks.map((s) => (
               <div key={s.id} style={{ position: "absolute", left: s.x, top: s.top, zIndex: s.row + 1, transform: `rotate(${s.tilt}deg)`, transformOrigin: "50% 40px", opacity: held && held.id === s.id ? 0 : 1 }}>
@@ -123,15 +128,15 @@ export default function PotatoScene({ onBack }) {
               </div>
             ))}
           </div>
-          {/* 컵 (정면) — 스틱 아랫부분을 가린다 */}
-          <img src={CUP_REAL_IMG} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 5 }} />
+          {/* 같은 컵에서 입구 앞쪽 테두리 아래만 다시 덮는다 — 스틱 아랫부분이 컵 속으로 들어가 보인다 */}
+          <img src={CUP_EMPTY_IMG} alt="" draggable={false} style={{ position: "absolute", inset: 0, clipPath: CUP_FRONT, width: "100%", height: "100%", pointerEvents: "none", zIndex: 5 }} />
         </div>
       </div>
 
       <div style={{ position: "relative", height: 420, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
-        {/* 접시 — 바닥 그림자 + 사진 */}
-        <div style={{ position: "absolute", bottom: 6, width: PLATE_W * .9, height: 30, borderRadius: "50%", background: "radial-gradient(ellipse at 50% 50%, rgba(60,30,0,.30), rgba(60,30,0,0) 70%)" }} />
-        <img src={PLATE_IMG} alt="" draggable={false} style={{ position: "absolute", bottom: 0, width: PLATE_W, height: PLATE_H, pointerEvents: "none", filter: "drop-shadow(0 4px 4px rgba(60,30,0,.18))" }} />
+        {/* 접시 — 바닥 그림자 + 그림 */}
+        <div style={{ position: "absolute", bottom: 6, width: PLATE_W * .9, height: 30, borderRadius: "50%", background: POTATO.creamDeep }} />
+        <img src={PLATE_IMG} alt="" draggable={false} style={{ position: "absolute", bottom: 0, width: PLATE_W, height: PLATE_H, pointerEvents: "none" }} />
 
         {/* 탑 — 접시 안쪽 중심을 기준점으로 두고 층을 절대 배치한다 */}
         <div ref={anchorRef} style={{ position: "absolute", bottom: TOWER_BOTTOM, left: "50%", width: 0, height: 0 }}>
@@ -168,7 +173,7 @@ export default function PotatoScene({ onBack }) {
 
   // 손에 들린 스틱 — 화면 좌표를 따라다닌다 (fixed 요소도 zoom 을 받으므로 내부 픽셀로 환산)
   const inHand = held && (
-    <div style={{ position: "fixed", left: held.px / UI_ZOOM, top: held.py / UI_ZOOM, zIndex: 60, pointerEvents: "none", transform: `translate(-50%, -50%) scale(${k * (held.over ? 1 : .88)}) rotate(${held.over ? 0 : -16}deg)`, transition: "transform .18s", filter: "drop-shadow(0 8px 8px rgba(60,30,0,.3))" }}>
+    <div style={{ position: "fixed", left: held.px / UI_ZOOM, top: held.py / UI_ZOOM, zIndex: 60, pointerEvents: "none", transform: `translate(-50%, -50%) scale(${k * (held.over ? 1 : .88)}) rotate(${held.over ? 0 : -16}deg)`, transition: "transform .18s" }}>
       <Layer />
     </div>
   );

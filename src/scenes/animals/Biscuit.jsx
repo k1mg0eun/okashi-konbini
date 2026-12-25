@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { KONBINI } from "../../theme/colors.js";
 import { ANIMAL } from "./data.js";
 
-// 2D PNG로 3D 느낌 내기: 포인터 위치 따라 틸트(rotateX/Y) + 같은 실루엣을 translateZ로 겹쳐 쌓아 두께 표현.
+// 2D 그림으로 3D 느낌 내기: 포인터 위치 따라 틸트(rotateX/Y) + 같은 실루엣을 translateZ로 겹쳐 쌓아 두께 표현.
 // 실루엣 모드는 filter: brightness(0)로 검게, 정답이면 원본 색으로 돌아오며 한 바퀴 돈다.
 const BIS_DEPTH = 7; // 두께 레이어 수
 export function Biscuit({ animal, revealed, size }) {
@@ -32,10 +33,10 @@ export function Biscuit({ animal, revealed, size }) {
 
   return (
     <div ref={boxRef} className="bis" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}
-      style={{ width: size, height: size, perspective: size * 3.2, filter: revealed ? "drop-shadow(0 14px 10px rgba(0,0,0,.25))" : "drop-shadow(0 12px 8px rgba(0,0,0,.35))" }}>
+      style={{ width: size, height: size, perspective: size * 3.2 }}>
       <div className={bodyClass} style={bodyStyle}>
         {Array.from({ length: BIS_DEPTH }, (_, i) => (
-          <div key={i} className="bisLayer" style={{ background: depthColor, WebkitMaskImage: `url(${animal.img})`, maskImage: `url(${animal.img})`, transform: `translateZ(${-(i + 1) * layerStep}px)` }} />
+          <div key={i} className="bisLayer" style={{ background: revealed && i === BIS_DEPTH - 1 ? KONBINI.ink : depthColor, WebkitMaskImage: `url("${animal.img}")`, maskImage: `url("${animal.img}")`, transform: `translateZ(${-(i + 1) * layerStep}px)` }} />
         ))}
         <img className="bisFace" src={animal.img} alt={revealed ? animal.name : "비스킷 그림자"} draggable={false} style={{ filter: revealed ? "none" : "brightness(0)" }} />
       </div>

@@ -18,7 +18,7 @@ function Row({ label, children }) {
 export function BoxPanel({ onBack, planted, missed, t }) {
   const now = Math.min(N_CAPS - 1, Math.floor(t * N_CAPS)); // 하루를 갓 수만큼 나눈 칸 중 지금 칸
   return (
-    <SidePanel bg={MUSHROOM.box} border={MUSHROOM.choco} color={MUSHROOM.choco}>
+    <SidePanel bg={MUSHROOM.box} color={MUSHROOM.choco}>
       <TopBar onBack={onBack} />
       <div style={{ padding: "38px 24px 28px", wordBreak: "keep-all" }}>
         {/* 상자 앞면 로고처럼 타원 안에 제목 */}

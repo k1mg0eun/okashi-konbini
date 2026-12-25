@@ -1,9 +1,9 @@
-import BIS_ELEPHANT from "../../assets/animals/elephant.png";
-import BIS_RABBIT from "../../assets/animals/rabbit.png";
-import BIS_DUCK from "../../assets/animals/duck.png";
-import BIS_CAT from "../../assets/animals/cat.png";
-import BIS_FISH from "../../assets/animals/fish.png";
-import BIS_TURTLE from "../../assets/animals/turtle.png";
+import BIS_ELEPHANT from "../../assets/animals/elephant.svg";
+import BIS_RABBIT from "../../assets/animals/rabbit.svg";
+import BIS_DUCK from "../../assets/animals/duck.svg";
+import BIS_CAT from "../../assets/animals/cat.svg";
+import BIS_FISH from "../../assets/animals/fish.svg";
+import BIS_TURTLE from "../../assets/animals/turtle.svg";
 
 // 동물 비스킷 장면 색 — たべっ子どうぶつ 핑크·노랑·비스킷
 export const ANIMAL = { pink: "#F04E7C", pinkDeep: "#B8244F", biscuit: "#EAC27A", biscuitDeep: "#C79A4C", biscuitInk: "#6B4312", yellow: "#FFF07A", ink: "#3A1A2A" };
