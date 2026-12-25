@@ -5,12 +5,12 @@ import { playStickGrab, playStickPlace, playStickTopple, playClear } from "../..
 import { useSize } from "../../hooks/useSize.js";
 import { rand, clamp } from "../../lib/math.js";
 import { FONT } from "../../theme/fonts.js";
-import { TopBar } from "../../components/TopBar.jsx";
-import { SidePanel, GAME_COLS, PANEL_BODY, PANEL_GROUP } from "../../components/SidePanel.jsx";
+import { GAME_COLS } from "../../components/SidePanel.jsx";
 import { UI_ZOOM } from "../../theme/layout.js";
 import { POTATO } from "./theme.js";
 import { CUP, PLATE_W, PLATE_H, TOWER_BOTTOM, CUP_ROWS, mkStick, LAYER_W, LAYER_H, LAYER_STEP, MAX_LAYERS, PLAY_H, SUPPORT, PLATE_SUPPORT, stability } from "./physics.js";
 import { Stick3D, Layer } from "./Stick.jsx";
+import { TagPanel } from "./TagPanel.jsx";
 
 // 감자 스틱 탑 쌓기 — 컵에서 스틱을 드래그해 접시 위에 쌓는다. 무게중심이 지지 폭을 벗어나면 무너진다
 export default function PotatoScene({ onBack }) {
@@ -105,46 +105,12 @@ export default function PotatoScene({ onBack }) {
   const amp = toppled ? 0 : Math.min(6, tower.length * 0.4 + st.risk * 3);
   const shaky = !toppled && st.risk > 0.72;
   const done = !toppled && tower.length >= MAX_LAYERS; // 20층 완성 — 더는 쌓지 못한다
-  const left = MAX_LAYERS - tower.length;
   const guideW = tower.length ? SUPPORT : PLATE_SUPPORT;
 
-  const pattern = <div style={{ position: "absolute", inset: 0, backgroundImage: `linear-gradient(45deg, ${POTATO.greenLite}22 25%, transparent 25%, transparent 75%, ${POTATO.greenLite}22 75%), linear-gradient(45deg, ${POTATO.greenLite}22 25%, transparent 25%, transparent 75%, ${POTATO.greenLite}22 75%)`, backgroundSize: "40px 40px", backgroundPosition: "0 0, 20px 20px", opacity: 0.6, pointerEvents: "none" }} />;
-  const title = (
-    <div>
-      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 4vw, 56px)", lineHeight: 1.05, margin: 0, color: POTATO.green, textShadow: `3px 3px 0 ${POTATO.cream}` }}>ポテト<br />スティック</h1>
-      <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: POTATO.green, opacity: .8 }}>감자 스틱 탑 쌓기</div>
-      <p style={{ margin: "34px 0 0", maxWidth: 320, fontSize: 17, lineHeight: 1.85, fontWeight: 700, wordBreak: "keep-all" }}>컵에서 과자를 드래그해 접시 위에 놓으세요.<br />놓은 자리 그대로 층이 쌓여요.<br />균형이 안 맞으면 와르르 무너지니 조심!</p>
-    </div>
-  );
-  const scoreBox = (
-    <div>
-      <div style={{ fontFamily: FONT.disp, fontSize: 60, color: POTATO.red, lineHeight: 1 }}>{toppled ? 0 : left}<span style={{ fontSize: 24, marginLeft: 4 }}>/{MAX_LAYERS}</span></div>
-      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".1em", marginTop: 4 }}>남은 층</div>
-    </div>
-  );
-  const status = toppled ? (
-    <>
-      <div style={{ fontFamily: FONT.disp, fontSize: 34, color: POTATO.red, animation: "floaty 1.4s ease-in-out infinite" }}>くずれた！</div>
-      <div style={{ marginTop: 6, fontSize: 16, fontWeight: 700, letterSpacing: ".14em", color: POTATO.green, opacity: .8 }}>{tower.length}층에서 무너졌어요!</div>
-      <button className="btn" onClick={reset} style={{ marginTop: 12, background: POTATO.green, color: POTATO.cream, boxShadow: `0 4px 0 ${POTATO.greenDeep}`, fontSize: 16, padding: "12px 24px" }}>다시 쌓기</button>
-    </>
-  ) : done ? (
-    <>
-      <div style={{ fontFamily: FONT.disp, fontSize: 34, color: POTATO.green, animation: "floaty 1.4s ease-in-out infinite" }}>かんせい！</div>
-      <div style={{ marginTop: 6, fontSize: 16, fontWeight: 700, letterSpacing: ".14em", color: POTATO.green, opacity: .8 }}>{MAX_LAYERS}층 완성! 다 쌓았어요</div>
-      <button className="btn" onClick={reset} style={{ marginTop: 12, background: POTATO.green, color: POTATO.cream, boxShadow: `0 4px 0 ${POTATO.greenDeep}`, fontSize: 16, padding: "12px 24px" }}>다시 쌓기</button>
-    </>
-  ) : tower.length === 0 ? (
-    <div style={{ fontSize: 16, fontWeight: 700, color: POTATO.green, animation: "floaty 1.6s ease-in-out infinite" }}>스틱을 잡고 접시로 끌어오세요 →</div>
-  ) : (
-    <>
-      <div style={{ fontFamily: FONT.disp, fontSize: 34, color: shaky ? POTATO.red : POTATO.green }}>{tower.length}층</div>
-      {shaky && <div style={{ marginTop: 4, fontSize: 15, fontWeight: 700, color: POTATO.red, animation: "floaty .7s ease-in-out infinite" }}>위태위태…</div>}
-      <button className="btn" onClick={() => topple(st.dir)} style={{ marginTop: 12, background: "transparent", color: POTATO.green, border: `2px solid ${POTATO.green}`, fontSize: 14, padding: "8px 18px" }}>무너뜨리기</button>
-    </>
-  );
   const play = (
     <main style={{ position: "relative", visibility: aw ? "visible" : "hidden", display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "end", width: PLAY_W, height: PLAY_H, padding: "0 24px", transform: `scale(${k})`, transformOrigin: "center center", flexShrink: 0, touchAction: "none" }}>
+      {/* 시식대 — 컵과 접시가 놓이는 상판. 플레이 영역 밖까지 넉넉히 뻗어 화면 끝까지 채운다 */}
+      <div style={{ position: "absolute", left: -2000, right: -2000, top: 400, height: 2000, background: POTATO.cream, borderTop: `3px solid ${POTATO.creamDeep}`, pointerEvents: "none" }} />
       <div style={{ position: "relative", height: 420, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
         <div onClick={shake} role="button" aria-label="컵 흔들기" style={{ position: "relative", width: CUP.w, height: CUP.h, animation: rattle ? "rattle .12s linear 4" : "none", cursor: "pointer" }}>
           {/* 바닥 그림자 */}
@@ -210,19 +176,8 @@ export default function PotatoScene({ onBack }) {
   return (
     <>
       <div className="scene" style={{ height: "100%", display: "grid", gridTemplateColumns: GAME_COLS, background: POTATO.butter, color: POTATO.greenDeep, overflow: "hidden", cursor: held ? "grabbing" : "auto" }}>
-        <SidePanel bg="#FFF9DD" border={POTATO.green} color={POTATO.greenDeep}>
-          <TopBar onBack={onBack} />
-          <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
-            <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
-              {title}
-              {scoreBox}
-              {/* 탑 상태 — 점수 바로 아래 (애니멀의 비스킷 격자와 같은 자리) */}
-              <div style={{ marginTop: 14 }}>{status}</div>
-            </div>
-          </div>
-        </SidePanel>
+        <TagPanel onBack={onBack} layers={tower.length} toppled={toppled} done={done} shaky={shaky} onReset={reset} onTopple={() => topple(st.dir)} />
         <section ref={areaRef} style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {pattern}
           {play}
         </section>
       </div>

@@ -3,12 +3,12 @@ import { playCapCatch, playCapMiss, playClear } from "../../audio/sounds.js";
 import { useSize } from "../../hooks/useSize.js";
 import { rand, clamp, lerp, mix } from "../../lib/math.js";
 import { FONT } from "../../theme/fonts.js";
-import { TopBar } from "../../components/TopBar.jsx";
-import { SidePanel, GAME_COLS, PANEL_BODY, PANEL_GROUP } from "../../components/SidePanel.jsx";
+import { GAME_COLS } from "../../components/SidePanel.jsx";
 import { UI_ZOOM } from "../../theme/layout.js";
-import { MUSHROOM } from "./theme.js";
+import { MUSHROOM, DUSK, skyAt } from "./theme.js";
 import { HILL_SLOTS, N_CAPS, HILL, hillTopAt } from "./hill.js";
 import { CAP_RATIO, STEM_RATIO, ChocoCap, BiscuitStem } from "./parts.jsx";
+import { BoxPanel } from "./BoxPanel.jsx";
 
 // 초코 버섯 받기 — 떨어지는 초콜릿 갓을 비스킷 줄기로 받아 언덕에 심는다. 갓이 다 떨어지면 밤이 된다
 export default function MushroomScene({ onBack }) {
@@ -107,9 +107,7 @@ export default function MushroomScene({ onBack }) {
   }, [phase]);
 
   const t = s.t;
-  const DUSK = 0.58; // 이 시각까지 노을, 그 뒤로 밤
-  const skyTop = t < DUSK ? mix(MUSHROOM.sky, MUSHROOM.dusk, t / DUSK) : mix(MUSHROOM.dusk, MUSHROOM.night, (t - DUSK) / (1 - DUSK));
-  const skyBot = t < DUSK ? mix("#FFF0A8", "#FFB98A", t / DUSK) : mix("#FFB98A", "#5B4A8A", (t - DUSK) / (1 - DUSK));
+  const { top: skyTop, bot: skyBot } = skyAt(t);
   const skyBg = `linear-gradient(180deg, ${skyTop}, ${skyBot})`;
   const nightAmt = clamp((t - DUSK) / (1 - DUSK), 0, 1); // 별·달·언덕 어두워짐
   const { w: W, h: H } = measure();
@@ -127,28 +125,6 @@ export default function MushroomScene({ onBack }) {
   const moonY = groundY - Math.sin(Math.PI * moonT * 0.5) * (groundY * 0.78) - sunSize / 2;
   const planted = s.planted.length;
 
-  const title = (
-    <div>
-      <h1 style={{ fontFamily: FONT.disp, fontSize: "clamp(40px, 4vw, 56px)", lineHeight: 1.05, margin: 0, color: MUSHROOM.choco, textShadow: `3px 3px 0 ${MUSHROOM.stem}` }}>きのこ<br />キャッチ</h1>
-      <div style={{ marginTop: 16, fontSize: 13, fontWeight: 700, letterSpacing: ".18em", color: MUSHROOM.choco, opacity: .75 }}>초코 버섯 받기</div>
-      <p style={{ margin: "34px 0 0", maxWidth: 340, fontSize: "clamp(13px, 1.2vw, 15.5px)", lineHeight: 1.9, fontWeight: 700, wordBreak: "keep-all" }}>초콜릿 갓을 비스킷 줄기로 받아보세요!<br />받을 때마다 버섯이 언덕에 심겨요.<br />밤이 될때까지 언덕을 가득 채워보세요!</p>
-    </div>
-  );
-  const score = (
-    <div>
-      <div style={{ fontFamily: FONT.disp, fontSize: 60, color: MUSHROOM.choco, lineHeight: 1 }}>{planted}<span style={{ fontSize: 22, marginLeft: 6 }}>/ {N_CAPS}</span></div>
-      <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".1em", marginTop: 4 }}>심은 버섯 · 놓침 {s.missed}</div>
-    </div>
-  );
-  const dayBar = (
-    <div style={{ marginTop: 14, maxWidth: 320 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700 }}><span>☀ あさ</span><span>よる ☾</span></div>
-      <div style={{ position: "relative", height: 8, marginTop: 8, borderRadius: 99, background: `linear-gradient(90deg, ${MUSHROOM.sky}, ${MUSHROOM.dusk}, ${MUSHROOM.night})` }}>
-        <div style={{ position: "absolute", top: -4, left: `calc(${t * 100}% - 8px)`, width: 16, height: 16, borderRadius: "50%", background: "#fff", border: `3px solid ${MUSHROOM.choco}` }} />
-      </div>
-    </div>
-  );
-
   const sky = (
     <>
       {/* 별 — 해질녘부터 서서히 */}
@@ -160,8 +136,10 @@ export default function MushroomScene({ onBack }) {
     </>
   );
 
+  // 뒷산 — 과자 상자 그림처럼 겹겹이 놓인 산. 하늘색이 섞여 멀어 보이고, 밤이 되면 같이 어두워진다
+  const farHill = (left, width, height, amt) => <div style={{ position: "absolute", left, width, height, bottom: 0, borderRadius: "50% 50% 0 0 / 100% 100% 0 0", background: mix(mix(MUSHROOM.grassDeep, MUSHROOM.night, nightAmt * 0.45), skyBot, amt), pointerEvents: "none" }} />;
   const hill = (
-    <div style={{ position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: `${HILL * 100}%`, background: `radial-gradient(ellipse at 50% 100%, ${MUSHROOM.grass}, ${MUSHROOM.grassDeep})`, borderRadius: "50% 50% 0 0 / 30% 30% 0 0", zIndex: 1 }}>
+    <div style={{ position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: `${HILL * 100}%`, background: MUSHROOM.grass, borderRadius: "50% 50% 0 0 / 30% 30% 0 0", zIndex: 1 }}>
       <div style={{ position: "absolute", inset: 0, borderRadius: "inherit", background: "#141438", opacity: nightAmt * 0.45 }} />
       {/* 심은 버섯들 — 고정 슬롯에 채워짐. 언덕 div 가 화면보다 20% 넓게(-10%~) 깔려 있어서 화면 % → 언덕 % 로 환산 */}
       {s.planted.map((m) => {
@@ -187,21 +165,18 @@ export default function MushroomScene({ onBack }) {
   const crumbs = s.crumbs.map((p) => <div key={p.id} style={{ position: "absolute", left: p.x, top: p.y, width: p.size, height: p.size, borderRadius: "40%", background: MUSHROOM.choco, opacity: clamp(p.life * 2, 0, 1), zIndex: 3 }} />);
 
   const overlayWrap = { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: `${HILL * 60}%`, zIndex: 5, pointerEvents: "none" };
-  const overlayCard = { textAlign: "center", background: "rgba(255,243,214,.95)", border: `4px solid ${MUSHROOM.choco}`, borderRadius: 22, padding: "30px 44px", boxShadow: "0 10px 0 #2A1508", animation: "fadeIn .35s both", minWidth: 340, pointerEvents: "auto" };
-  const bigBtn = { marginTop: 18, background: MUSHROOM.choco, color: MUSHROOM.stem, boxShadow: "0 5px 0 #2A1508", fontSize: 19, padding: "14px 30px" };
+  const overlayCard = { textAlign: "center", background: MUSHROOM.stem, border: `4px solid ${MUSHROOM.choco}`, borderRadius: 6, padding: "28px 40px 30px", color: MUSHROOM.choco, minWidth: 340, pointerEvents: "auto", wordBreak: "keep-all" };
+  const bigBtn = { marginTop: 20, background: MUSHROOM.choco, color: MUSHROOM.stem, fontSize: 19, padding: "12px 32px" };
   const ready = phase === "ready" && (
     <div style={overlayWrap}><div style={overlayCard}>
-      <div style={{ fontFamily: FONT.disp, fontSize: 30, color: MUSHROOM.choco }}>きのこキャッチ</div>
-      <div style={{ marginTop: 10, fontSize: 15, fontWeight: 700, color: MUSHROOM.ink, lineHeight: 1.6 }}>마우스를 좌우로 움직여 초콜릿을 받으세요</div>
+      <div style={{ fontFamily: FONT.hand, fontSize: 30, lineHeight: 1.3 }}>마우스를 좌우로 움직여<br />초콜릿 갓을 받으세요</div>
       <button className="btn" onClick={start} style={bigBtn}>시작하기</button>
     </div></div>
   );
   const done = phase === "done" && (
     <div style={overlayWrap}><div style={overlayCard}>
-      <div style={{ fontFamily: FONT.disp, fontSize: 30, color: MUSHROOM.choco }}>{planted === N_CAPS ? "きのこ いっぱい！" : "よるに なりました"}</div>
-      <div style={{ fontSize: 13, fontWeight: 700, color: MUSHROOM.ink, opacity: .7, marginTop: 2 }}>{planted === N_CAPS ? "언덕이 버섯으로 가득 찼어요!" : "밤이 되었어요"}</div>
-      <div style={{ fontFamily: FONT.disp, fontSize: 68, color: MUSHROOM.choco, lineHeight: 1.1, marginTop: 10 }}>{planted}<span style={{ fontSize: 24, marginLeft: 6 }}>개</span></div>
-      <div style={{ fontSize: 16, fontWeight: 700, color: MUSHROOM.ink, marginTop: 14 }}>버섯을 심었어요 · 놓친 갓 {s.missed}개</div>
+      <div style={{ fontFamily: FONT.disp, fontSize: 36 }}>{planted === N_CAPS ? "きのこ いっぱい！" : "よるに なりました"}</div>
+      <div style={{ marginTop: 12, fontSize: 18, fontWeight: 700, lineHeight: 1.6 }}>{planted === N_CAPS ? "하나도 안 놓치고 언덕을 가득 채웠어요" : <>밤이 됐어요. 버섯 {planted}개를 심고 {s.missed}개를 떨어뜨렸어요</>}</div>
       <button className="btn" onClick={start} style={bigBtn}>다시 하기</button>
     </div></div>
   );
@@ -209,6 +184,8 @@ export default function MushroomScene({ onBack }) {
   const field = (
     <section ref={areaRef} onPointerMove={onPointer} onPointerDown={onPointer} style={{ position: "relative", overflow: "hidden", background: skyBg, touchAction: "none", cursor: phase === "play" ? "none" : "default", flex: 1, minHeight: 0 }}>
       {sky}
+      {farHill("-12%", "62%", "40%", .45)}
+      {farHill("44%", "74%", "46%", .3)}
       {hill}
       {player}
       {falling}
@@ -220,16 +197,7 @@ export default function MushroomScene({ onBack }) {
 
   return (
     <div className="scene" style={{ height: "100%", display: "grid", gridTemplateColumns: GAME_COLS, background: MUSHROOM.stem, color: MUSHROOM.ink, overflow: "hidden" }}>
-      <SidePanel bg={MUSHROOM.stem} border={MUSHROOM.choco} color={MUSHROOM.ink}>
-        <TopBar onBack={onBack} />
-        <div style={{ ...PANEL_BODY, paddingLeft: 40 }}>
-          <div style={{ ...PANEL_GROUP, margin: "7vh 0 auto" }}>
-            {title}
-            {score}
-            {dayBar}
-          </div>
-        </div>
-      </SidePanel>
+      <BoxPanel onBack={onBack} planted={planted} missed={s.missed} t={t} />
       {field}
     </div>
   );

@@ -1,5 +1,5 @@
 /* 전역 스타일 — 키프레임, 재사용 클래스, 접근성 설정. 폰트는 index.html 에서 불러온다 */
-* { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; font-synthesis: none; } /* 굵기가 하나뿐인 서체를 브라우저가 억지로 굵게 만들지 않게 */
 /* 장면 높이는 vh 가 아니라 이 100% 체인을 탄다 — #root 에 zoom 이 걸려 있어 vh 는 배율만큼 줄어든다 */
 html, body, #root { height: 100%; }
 
@@ -10,7 +10,6 @@ html, body, #root { height: 100%; }
 @keyframes pop { 0% { opacity:1; transform: translate(0,0) rotate(0) scale(var(--s)) } 100% { opacity:0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)) } }
 @keyframes tumble { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: .92 } }
 @keyframes placePop { 0% { transform: translateY(-9px) scaleY(.6) } 60% { transform: translateY(0) scaleY(1.12) } 100% { transform: translateY(0) scaleY(1) } }
-@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
 @keyframes sprout { 0% { transform: scaleY(0) } 70% { transform: scaleY(1.1) } 100% { transform: scaleY(1) } }
 @keyframes capDrop { 0% { transform: translate(0,0) rotate(0) } 100% { transform: translate(var(--x), 160px) rotate(var(--r)); opacity: 0 } }
 @keyframes wiggle { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
@@ -27,6 +26,7 @@ html, body, #root { height: 100%; }
 @keyframes lidOpen { to { transform: rotateX(-110deg) } }
 @keyframes openPop { 0% { transform: translateX(-50%) scale(.96) } 60% { transform: translateX(-50%) scale(1.02) } 100% { transform: translateX(-50%) scale(1) } }
 @keyframes openPopL { 0% { transform: scale(.96) } 60% { transform: scale(1.02) } 100% { transform: scale(1) } }
+@keyframes stamp { from { transform: scale(1.7); opacity: 0 } to { transform: scale(1); opacity: 1 } }
 @keyframes swing { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
 @keyframes catBreathe { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(1.035) } }
 @keyframes catZ { 0% { opacity: 0; transform: translate(0, 4px) scale(.8) } 30% { opacity: .9 } 100% { opacity: 0; transform: translate(7px, -16px) scale(1.15) } }
@@ -68,6 +68,7 @@ html, body, #root { height: 100%; }
 .shroom:hover, .shroom:focus-visible { animation: wiggle .5s ease-in-out infinite; outline: none; }
 .boxBtn { cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.3,1.3); transform-origin: bottom center; background: none; border: 0; padding: 0; font-family: inherit; }
 .boxBtn:hover, .boxBtn:focus-visible { transform: translateY(-16px) rotate(-2deg); outline: none; }
-.btn { border: 0; border-radius: 99px; padding: 10px 18px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.btn { border: 2px solid transparent; border-radius: 4px; padding: 9px 16px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.btn:active { transform: translateY(2px); }
 .btn:focus-visible { outline: 3px solid #0068B7; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }

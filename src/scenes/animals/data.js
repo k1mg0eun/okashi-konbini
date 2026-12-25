@@ -6,7 +6,7 @@ import BIS_FISH from "../../assets/animals/fish.png";
 import BIS_TURTLE from "../../assets/animals/turtle.png";
 
 // 동물 비스킷 장면 색 — たべっ子どうぶつ 핑크·노랑·비스킷
-export const ANIMAL = { pink: "#F04E7C", pinkDeep: "#B8244F", biscuit: "#EAC27A", biscuitDeep: "#C79A4C", yellow: "#FFF07A", ink: "#3A1A2A" };
+export const ANIMAL = { pink: "#F04E7C", pinkDeep: "#B8244F", biscuit: "#EAC27A", biscuitDeep: "#C79A4C", biscuitInk: "#6B4312", yellow: "#FFF07A", ink: "#3A1A2A" };
 
 // 출제되는 동물 6종
 export const ANIMALS = [

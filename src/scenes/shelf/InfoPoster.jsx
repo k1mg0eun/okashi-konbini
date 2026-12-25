@@ -1,4 +1,5 @@
 import { KONBINI } from "../../theme/colors.js";
+import { FONT } from "../../theme/fonts.js";
 
 // 유리창 — 선반 옆 세로 창
 export function GlassStrip({ children }) {
@@ -10,10 +11,10 @@ export function GlassStrip({ children }) {
   );
 }
 
-// 유리창에 붙은 안내 포스터 — 「営業中」 팻말 + 이용 안내 + 음료 안내
+// 유리창에 붙은 것들 — 「営業中」 팻말 + 점원이 매직으로 쓴 과자 POP + 냉장고 이용 안내(인쇄물)
 export function InfoPoster() {
   return (
-    <div style={{ maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40, alignItems: "center", position: "relative", width: "100%" }}>
+    <div style={{ maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", gap: 26, alignItems: "center", position: "relative", width: "100%" }}>
       {/* hanging door sign */}
       <div style={{ flexShrink: 0, alignSelf: "center", width: 62, display: "flex", flexDirection: "column", alignItems: "center", marginTop: -18, transformOrigin: "top center", animation: "swing 3.2s ease-in-out infinite" }}>
         <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#B7C0BC", boxShadow: "inset 0 -2px 0 #8F9A96" }} />
@@ -23,34 +24,20 @@ export function InfoPoster() {
           <div style={{ fontWeight: 900, fontSize: 8, color: KONBINI.blue, letterSpacing: ".08em", marginTop: 3 }}>24時間</div>
         </div>
       </div>
-      {/* poster taped to the glass */}
-      <div style={{ width: "100%", maxWidth: 270, background: "#fff", borderRadius: 4, padding: "11px 13px 12px", boxShadow: "0 3px 8px rgba(0,0,0,.12)", position: "relative", fontFamily: "'Noto Sans JP', 'Zen Maru Gothic', sans-serif", color: KONBINI.ink, transform: "rotate(-1.2deg)" }}>
-        <div style={{ position: "absolute", top: -6, left: "50%", transform: "translateX(-50%) rotate(-2deg)", width: 46, height: 12, background: "rgba(255,255,255,.7)", border: "1px solid rgba(0,0,0,.08)" }} />
-        <div style={{ display: "inline-block", background: KONBINI.green, color: "#fff", fontSize: 10, fontWeight: 900, padding: "2px 8px", borderRadius: 2, letterSpacing: ".1em" }}>あそびかた · 이용 안내</div>
-        <div style={{ fontWeight: 900, fontSize: 16, marginTop: 8, lineHeight: 1.35, wordBreak: "keep-all" }}>
-          좋아하는 과자를 골라 <span style={{ color: KONBINI.blue }}>뜯으면</span>,<br />미니게임이 시작돼요.
-        </div>
-        <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 11, fontWeight: 700, lineHeight: 1.7, wordBreak: "keep-all" }}>
-          <li>선반에 놓인 과자를 천천히 구경하세요</li>
-          <li>마음에 드는 과자를 톡 누르면 포장이 열려요</li>
-          <li>재밌는 미니 게임을 즐겨보세요!</li>
-        </ol>
-        <div style={{ marginTop: 10, fontSize: 9, fontWeight: 700, color: "#6B7A83", letterSpacing: ".08em" }}>じゃがりこ · きのこの山 · たべっ子どうぶつ</div>
+      {/* 과자 POP — 노란 종이에 매직 글씨, 마스킹테이프로 붙였다 */}
+      <div style={{ position: "relative", width: "100%", maxWidth: 280, background: "#FFE94A", padding: "22px 18px 18px", fontFamily: FONT.hand, color: KONBINI.ink, transform: "rotate(-2deg)", boxShadow: "0 2px 3px rgba(0,0,0,.18)", wordBreak: "keep-all" }}>
+        <div style={{ position: "absolute", top: -9, left: 22, width: 64, height: 18, background: "#6FB7D6", opacity: .85, transform: "rotate(-5deg)" }} />
+        <div style={{ position: "absolute", top: -7, right: 16, width: 52, height: 18, background: "#6FB7D6", opacity: .85, transform: "rotate(4deg)" }} />
+        <div style={{ fontSize: 23, lineHeight: 1.1 }}>눈으로만 보지 말고</div>
+        <div style={{ fontSize: 46, lineHeight: 1.1, color: "#D0021B", marginTop: 2 }}>뜯으세요!</div>
+        <svg viewBox="0 0 200 8" style={{ display: "block", width: "72%", marginTop: 2 }} aria-hidden="true"><path d="M2 5 C 40 1, 70 7, 110 3 S 170 6, 198 2" fill="none" stroke="#D0021B" strokeWidth="3" strokeLinecap="round" /></svg>
+        <div style={{ fontSize: 20, lineHeight: 1.25, marginTop: 10 }}>과자마다 다른 게임이<br />들어 있어요</div>
       </div>
-      {/* 음료 안내 메모 */}
-        <div style={{ width: "100%", maxWidth: 260, background: "#fff", borderRadius: 4, padding: "10px 12px 12px", boxShadow: "0 3px 8px rgba(0,0,0,.12)", position: "relative", fontFamily: "'Noto Sans JP', 'Zen Maru Gothic', sans-serif", color: KONBINI.ink, transform: "rotate(1deg)" }}>
-          <div style={{ position: "absolute", top: -6, left: "50%", transform: "translateX(-50%) rotate(2deg)", width: 40, height: 12, background: "rgba(255,255,255,.7)", border: "1px solid rgba(0,0,0,.08)" }} />
-          <div style={{ display: "inline-block", background: KONBINI.blue, color: "#fff", fontSize: 10, fontWeight: 900, padding: "2px 8px", borderRadius: 2, letterSpacing: ".1em" }}>のみもの · 음료 안내</div>
-          <div style={{ fontWeight: 900, fontSize: 15, marginTop: 8, lineHeight: 1.35, wordBreak: "keep-all" }}>
-            시원한 <span style={{ color: KONBINI.blue }}>음료</span>도 마실 수 있어요.
-          </div>
-          <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 11, fontWeight: 700, lineHeight: 1.7, wordBreak: "keep-all" }}>
-            <li>냉장고 유리문을 톡 눌러 옆으로 미세요</li>
-            <li>마음에 드는 음료를 누르면 꺼내져요</li>
-            <li>한 줄을 다 비우면 새로 채워져요</li>
-          </ol>
-          <div style={{ marginTop: 8, fontSize: 9, fontWeight: 700, color: "#6B7A83", letterSpacing: ".08em" }}>コーラ · お茶 · ジュース · 牛乳</div>
-        </div>
+      {/* 냉장고 이용 안내 — 본사에서 내려온 것 같은 작은 인쇄물 */}
+      <div style={{ alignSelf: "flex-end", width: "78%", maxWidth: 220, background: "#fff", borderTop: `7px solid ${KONBINI.blue}`, padding: "9px 12px 11px", color: KONBINI.ink, boxShadow: "0 1px 2px rgba(0,0,0,.18)", wordBreak: "keep-all" }}>
+        <div style={{ fontWeight: 900, fontSize: 15, color: KONBINI.blue }}>음료 꺼내는 법</div>
+        <div style={{ marginTop: 4, fontSize: 12.5, fontWeight: 500, lineHeight: 1.55 }}>유리문을 옆으로 밀고 음료를 누르세요. 한 줄이 비면 바로 채워 둡니다.</div>
+      </div>
     </div>
   );
 }

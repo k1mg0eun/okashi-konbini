@@ -30,8 +30,8 @@ function SleepingCat({ width = 150, style }) {
   return (
     <svg className={`cat${poke ? " poke" : ""}`} viewBox="0 0 170 90" width={width} height={width * 90 / 170} style={{ display: "block", overflow: "visible", ...style }} onClick={onPoke} onPointerDown={e => e.stopPropagation()}>
       {/* zzz */}
-      <text className="cat-z" x="72" y="26" fontFamily="'Mochiy Pop One', 'Zen Maru Gothic', sans-serif" fontSize="13" fill={ink} opacity=".8">z</text>
-      <text className="cat-z cat-z2" x="84" y="16" fontFamily="'Mochiy Pop One', 'Zen Maru Gothic', sans-serif" fontSize="10" fill={ink} opacity=".8">z</text>
+      <text className="cat-z" x="72" y="26" fontFamily="'Mochiy Pop One', sans-serif" fontSize="13" fill={ink} opacity=".8">z</text>
+      <text className="cat-z cat-z2" x="84" y="16" fontFamily="'Mochiy Pop One', sans-serif" fontSize="10" fill={ink} opacity=".8">z</text>
       <g className="cat-body">
         {/* 꼬리 — 몸 앞쪽을 감싸듯 */}
         <g className="cat-tail">

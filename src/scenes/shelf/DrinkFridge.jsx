@@ -121,7 +121,7 @@ export function DrinkFridge() {
           {/* 손잡이 */}
           <div className="fridgeHandle" style={{ position: "absolute", top: "30%", bottom: "30%", left: 10, width: 10, borderRadius: 5, background: "linear-gradient(90deg, #8F9A96, #E8EDEB 50%, #8F9A96)", boxShadow: "0 2px 4px rgba(0,0,0,.35)" }} />
           {/* つめた〜い 스티커 */}
-          <div style={{ position: "absolute", top: 14, left: 30, padding: "5px 9px", background: "#1B5DB8", color: "#fff", borderRadius: 99, fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 11, letterSpacing: ".06em", boxShadow: "0 2px 0 rgba(0,0,0,.2)", transform: "rotate(-4deg)" }}>❄ つめた〜い</div>
+          <div style={{ position: "absolute", top: 14, left: 30, padding: "5px 9px", background: "#1B5DB8", color: "#fff", borderRadius: 3, fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 11, letterSpacing: ".06em", boxShadow: "0 2px 0 rgba(0,0,0,.2)", transform: "rotate(-4deg)" }}>つめた〜い</div>
           <div style={{ position: "absolute", top: 14, right: 14, width: 64, padding: "5px 0", background: "#FFF07A", color: "#D0021B", border: `2px solid #B8244F`, borderRadius: 3, textAlign: "center", fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 11, transform: "rotate(3deg)", boxShadow: "0 2px 0 rgba(0,0,0,.15)" }}>2本で<br />¥200</div>
         </div>
       </div>
@@ -132,8 +132,7 @@ export function DrinkFridge() {
     <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", borderRadius: "6px 6px 0 0", background: "linear-gradient(180deg, #D5DDE1, #B9C3C8)", boxShadow: "0 0 0 2px #9EA9AF, 0 10px 24px rgba(0,0,0,.18)", position: "relative" }}>
       {/* 상단 간판 */}
       <div style={{ height: 46, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, background: "linear-gradient(180deg, #C6CFD4, #ADB8BE)", borderBottom: "2px solid #939EA4", borderRadius: "6px 6px 0 0", color: "#fff", textShadow: "0 1px 0 rgba(0,0,0,.15)", fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900 }}>
-        <span style={{ fontSize: 18, letterSpacing: ".18em", whiteSpace: "nowrap" }}>ドリンク</span>
-        {iw >= 340 && <span style={{ fontSize: 10, letterSpacing: ".24em", color: "#E6F5EE", whiteSpace: "nowrap" }}>COLD DRINKS</span>}
+        <span style={{ fontSize: 20, letterSpacing: ".06em", whiteSpace: "nowrap" }}>ドリンク</span>
       </div>
       {/* 본체: 내부 + 유리문 */}
       <div style={{ position: "relative", flex: 1, minHeight: 0, margin: "0 8px", overflow: "hidden" }}>

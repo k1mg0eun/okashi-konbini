@@ -32,7 +32,7 @@ function DesktopOnly() {
             <div style={{ fontWeight: 900, fontSize: 12, color: KONBINI.blue, letterSpacing: ".18em", whiteSpace: "nowrap" }}>おかしコンビニ</div>
             <div style={{ marginTop: 10, fontWeight: 900, fontSize: "clamp(34px, 11vw, 44px)", lineHeight: 1, color: "#D0021B", letterSpacing: ".04em", whiteSpace: "nowrap" }}>PC専用</div>
             <div style={{ marginTop: 10, paddingTop: 8, borderTop: "2px solid #2B2B2B", fontWeight: 900, fontSize: 13, color: KONBINI.blue, letterSpacing: ".18em", whiteSpace: "nowrap" }}>スマホは おやすみ中</div>
-            <p style={{ margin: "10px 0 0", fontFamily: FONT.body, fontSize: 12.5, fontWeight: 700, lineHeight: 1.65, color: KONBINI.ink, wordBreak: "keep-all" }}>이 편의점은 PC에서만 영업 중이에요.<br />큰 화면으로 다시 방문해 주세요!</p>
+            <p style={{ margin: "10px 0 0", fontFamily: FONT.body, fontSize: 12.5, fontWeight: 700, lineHeight: 1.65, color: KONBINI.ink, wordBreak: "keep-all" }}>과자가 작아서 휴대폰으로는 못 집어요.<br />PC에서 다시 들러 주세요.</p>
           </div>
         </div>
       </div>
@@ -64,7 +64,8 @@ export default function App() {
   // 다음 장면에서 쓸 이미지·서체를 미리 받아 둔다 (첫 전환 때 포장 사진이 늦게 뜨는 것 방지)
   useEffect(() => {
     preloadImages([...Object.values(PKG_IMG), ...Object.values(OPEN_IMG)]);
-    warmFonts(["1em 'Mochiy Pop One'", "700 1em 'Zen Maru Gothic'", "900 1em 'Noto Sans JP'"]);
+    warmFonts(["1em 'Mochiy Pop One'", "1em 'Yusei Magic'", "900 1em 'Noto Sans JP'"]);
+    warmFonts(["1em 'Jua'", "700 1em 'Gaegu'", "700 1em 'Noto Sans KR'", "900 1em 'Noto Sans KR'"], "과자");
   }, []);
   // 모든 버튼에 공용 클릭음 — 자기 효과음이 있는 버튼(data-silent)은 제외. 캡처 단계라 stopPropagation 과 무관하다
   useEffect(() => {

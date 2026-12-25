@@ -10,7 +10,7 @@
 | 장면 | 내용 |
 | --- | --- |
 | 입구 | 편의점 외관 — 문을 누르면 입장 벨이 울린다 |
-| 온보딩 | 매장 안 — 점원이 인사하며 과자 3종 POP 가 세워진다. 벨이 끝나면 BGM 과 함께 선반으로 |
+| 온보딩 | 매장 안 — 점원이 인사하고 진열대에 과자 3종이 놓인다. 벨이 끝나면 BGM 과 함께 선반으로 |
 | 선반 | 과자 3종과 음료 냉장고  |
 | 감자 스틱 | 컵 속 감자 과자를 드래그해 접시 위에 쌓는 게임 |
 | 버섯 초콜릿 | 언덕에 돋아난 버섯의 갓을 떼어 먹는 게임 |
@@ -40,18 +40,18 @@ src/
   main.jsx              진입점 — 전역 CSS 와 App 을 불러온다
   App.jsx               장면 상태 머신 + PC 전용 게이트
   styles/global.css     키프레임·재사용 클래스·접근성 설정
-  theme/                fonts.js(서체), colors.js(편의점 공통 색), layout.js(화면 배율 0.9)
+  theme/                fonts.js(서체 — 일본어·한글 짝), colors.js(편의점 공통 색), layout.js(화면 배율 0.9)
   hooks/                useMedia(미디어 쿼리), useSize(ResizeObserver)
   lib/math.js           rand · clamp · lerp · mix
   audio/sounds.js       효과음·배경 음악 재생 함수
-  components/           두 장면 이상에서 쓰는 것 — TopBar, SidePanel, PriceTag
+  components/           두 장면 이상에서 쓰는 것 — TopBar, SidePanel, PriceTag, StoreLogo
   scenes/
     entrance/           입구 — Entrance, StoreWindow(창·자동문), theme
     welcome/            온보딩 — Welcome (벨소리 길이에 맞춘 애니메이션)
     shelf/              선반 — Shelf, Fascia, InfoPoster, RealPackage, DrinkFridge, BoxPile, products
-    potato/             감자 스틱 — PotatoScene, Stick(3D 스틱), physics(탑 기하·안정도), theme
-    mushroom/           버섯 초콜릿 — MushroomScene, parts(갓·줄기), hill(언덕 슬롯·곡선), theme
-    animals/            동물 비스킷 — AnimalsScene, Biscuit(가짜 3D), data(동물 목록·색)
+    potato/             감자 스틱 — PotatoScene, TagPanel(가격표 모양 안내), Stick(3D 스틱), physics(탑 기하·안정도), theme
+    mushroom/           버섯 초콜릿 — MushroomScene, BoxPanel(상자 뒷면 모양 안내), parts(갓·줄기), hill(언덕 슬롯·곡선), theme(색·하늘)
+    animals/            동물 비스킷 — AnimalsScene, BookPanel(도감 모양 안내), Biscuit(가짜 3D), data(동물 목록·색)
   assets/               과자·접시·스틱 이미지
   assets/sounds/        효과음 파일
 ```

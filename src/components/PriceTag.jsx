@@ -1,7 +1,7 @@
 // 선반·냉장고 가격표 — JAN 바코드와 税込 가격
 export function PriceTag({ info, price, scale = 1 }) {
   return (
-    <div style={{ flexShrink: 0, width: 128, zoom: scale, background: "#fff", borderRadius: 3, padding: "3px 6px 3px", boxShadow: "0 1px 0 #c9d1ce", fontFamily: "'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Zen Maru Gothic', sans-serif", color: "#111", lineHeight: 1.15 }}>
+    <div style={{ flexShrink: 0, width: 128, zoom: scale, background: "#fff", borderRadius: 3, padding: "3px 6px 3px", boxShadow: "0 1px 0 #c9d1ce", fontFamily: "'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif", color: "#111", lineHeight: 1.15 }}>
       <div style={{ fontSize: 8.5, fontWeight: 900, letterSpacing: ".02em", whiteSpace: "nowrap", overflow: "hidden" }}>{info.name}</div>
       <div style={{ fontSize: 5.5, fontWeight: 700, color: "#333", marginTop: 1, whiteSpace: "nowrap" }}>{info.sub}</div>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 3 }}>

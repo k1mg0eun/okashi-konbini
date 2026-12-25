@@ -4,17 +4,17 @@ import ANIM_IMG from "../../assets/animals.png";
 import { FONT } from "../../theme/fonts.js";
 import { KONBINI } from "../../theme/colors.js";
 
-// 온보딩 — 문이 열리고 매장 안으로 들어서는 순간. 점원이 인사하고, 오늘의 과자 3종 POP 가 세워진다
+// 온보딩 — 문이 열리고 매장 안으로 들어서는 순간. 점원이 인사하고, 입구 앞 진열대에 과자 3종이 놓인다
 // 타임라인(초): 입구에서 1.2초 뒤에 켜지므로, 벨(5.7초)이 끝나는 4.5초 즈음에 안으로 걸어 들어가며 끝난다
-const T = { greet: 0.2, card: 1.1, cardGap: 0.25, hint: 2.5, out: 3.8 };
+const T = { greet: 0.2, item: 0.9, itemGap: 0.3, out: 3.8 };
 
+const RED = "#D0021B";
+// h: 진열대 높이 기준 크기. pop: 과자마다 점원이 따로 써 붙인 쪽지 — 종이도 자리도 제각각이다
 const SNACKS = [
-  { img: CUP_IMG, ja: "じゃがりこ", ko: "감자 스틱 탑 쌓기", h: 92, tilt: -3 },
-  { img: MUSH_IMG, ja: "きのこの山", ko: "초코 버섯 받기", h: 80, tilt: 2 },
-  { img: ANIM_IMG, ja: "たべっ子どうぶつ", ko: "동물 비스킷 퀴즈", h: 96, tilt: -1.5 },
+  { img: CUP_IMG, name: "じゃがりこ", h: "74%", pop: { text: "20층까지 쌓은 사람?", bg: "#FFE94A", color: KONBINI.ink, rot: -5, left: "-18%", width: 142 } },
+  { img: MUSH_IMG, name: "きのこの山", h: "52%", pop: { text: "떨어지는 갓 조심", bg: "#fff", color: RED, border: `3px solid ${RED}`, rot: 2, left: "38%", width: 208 } },
+  { img: ANIM_IMG, name: "たべっ子どうぶつ", h: "86%", pop: { text: "이름 다 알아요?", bg: "#F7A8C0", color: KONBINI.ink, rot: 6, left: "68%", width: 124 } },
 ];
-
-const RED = "#D0021B", POP_YELLOW = "#FFF07A";
 
 export default function Welcome() {
   return (
@@ -24,40 +24,35 @@ export default function Welcome() {
       {/* 천장 조명 띠 */}
       <div style={{ position: "relative", zIndex: 2, height: 10, flexShrink: 0, background: "linear-gradient(180deg, #FFFFFF, #E9EDEB)", boxShadow: "0 2px 0 #C9D1CE, 0 12px 28px rgba(255,255,255,.9)" }} />
 
-      {/* 본문 — 마지막에 천천히 확대된다 (안으로 걸어 들어가는 느낌). 페이드는 위에 겹쳐지는 선반 장면이 맡는다 */}
-      <div style={{ position: "relative", zIndex: 2, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 34, padding: "0 24px 24px", animation: `welcomeOut 1.2s ease-in ${T.out}s forwards` }}>
-        {/* 점원의 인사 말풍선 */}
-        <div style={{ position: "relative", background: "#fff", border: `4px solid ${KONBINI.ink}`, borderRadius: 28, padding: "22px 48px 20px", boxShadow: "0 8px 0 rgba(0,0,0,.14)", textAlign: "center", animation: `welcomePop .55s cubic-bezier(.2,.9,.3,1.35) ${T.greet}s both` }}>
-          <div style={{ fontFamily: FONT.disp, fontSize: "clamp(44px, 5.5vw, 72px)", lineHeight: 1.1, color: KONBINI.blue, textShadow: `4px 4px 0 ${POP_YELLOW}`, whiteSpace: "nowrap" }}>いらっしゃいませ！</div>
-          <div style={{ marginTop: 8, fontSize: 14, fontWeight: 700, letterSpacing: ".22em", color: KONBINI.green }}>어서 오세요!</div>
-          {/* 말풍선 꼬리 */}
-          <div style={{ position: "absolute", left: 56, bottom: -22, width: 0, height: 0, borderLeft: "14px solid transparent", borderRight: "14px solid transparent", borderTop: `22px solid ${KONBINI.ink}` }} />
-          <div style={{ position: "absolute", left: 60, bottom: -15, width: 0, height: 0, borderLeft: "10px solid transparent", borderRight: "10px solid transparent", borderTop: "16px solid #fff" }} />
+      {/* 본문 — 마지막에 천천히 확대된다 (안으로 걸어 들어가는 느낌) */}
+      <div style={{ position: "relative", zIndex: 2, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", alignItems: "center", animation: `welcomeOut 1.2s ease-in ${T.out}s forwards` }}>
+        {/* 점원의 인사 — 화면 왼쪽 밖 계산대에서 들려온다 */}
+        <div style={{ flex: 1, minHeight: 0, width: "min(1080px, 92%)", display: "flex", alignItems: "center" }}>
+          <div style={{ position: "relative", background: "#fff", border: `3px solid ${KONBINI.ink}`, borderRadius: 14, padding: "18px 34px 20px", fontFamily: FONT.hand, color: KONBINI.ink, transformOrigin: "0 70%", animation: `welcomePop .45s cubic-bezier(.2,.9,.3,1.2) ${T.greet}s both` }}>
+            <div style={{ fontSize: "clamp(48px, 5.6vw, 80px)", lineHeight: 1.15, whiteSpace: "nowrap" }}>いらっしゃいませ〜</div>
+            <div style={{ marginTop: 4, fontSize: "clamp(24px, 2.4vw, 34px)", lineHeight: 1.2 }}>어서 오세요. 하나 골라서 뜯어 보세요!</div>
+            <svg width="40" height="34" viewBox="0 0 40 34" style={{ position: "absolute", left: -37, bottom: 26 }} aria-hidden="true"><path d="M40 2 L4 26 L40 22" fill="#fff" stroke={KONBINI.ink} strokeWidth="3" strokeLinejoin="round" /></svg>
+          </div>
         </div>
 
-        {/* 오늘의 과자 POP 카드 3장 — 한 장씩 세워진다 */}
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 26, marginTop: 10 }}>
+        {/* 입구 앞 진열대 */}
+        <div style={{ height: "50%", width: "min(1080px, 92%)", flexShrink: 0, display: "flex", alignItems: "flex-end", justifyContent: "space-around", padding: "0 3%" }}>
           {SNACKS.map((s, i) => (
-            <div key={s.ja} style={{ "--r": `${s.tilt}deg`, width: 196, background: POP_YELLOW, borderTop: `10px solid ${RED}`, borderRadius: 6, padding: "14px 12px 12px", boxShadow: "0 6px 0 #D9C24A, 0 10px 18px rgba(0,0,0,.14)", textAlign: "center", animation: `welcomeUp .5s cubic-bezier(.2,.9,.3,1.3) ${T.card + i * T.cardGap}s both` }}>
-              <div style={{ height: 100, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                <img src={s.img} alt="" draggable={false} style={{ height: s.h, width: "auto", maxWidth: 150, objectFit: "contain", filter: "drop-shadow(0 4px 4px rgba(0,0,0,.2))" }} />
-              </div>
-              <div style={{ marginTop: 10, fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: 17, color: RED, letterSpacing: ".02em", whiteSpace: "nowrap" }}>{s.ja}</div>
-              <div style={{ marginTop: 3, fontSize: 11, fontWeight: 700, color: KONBINI.ink, letterSpacing: ".06em" }}>{s.ko}</div>
+            <div key={s.name} style={{ position: "relative", height: s.h, animation: `welcomeUp .4s cubic-bezier(.2,.9,.3,1.15) ${T.item + i * T.itemGap}s both` }}>
+              <img src={s.img} alt={s.name} draggable={false} style={{ display: "block", height: "100%", maxWidth: "30vw", objectFit: "contain", objectPosition: "bottom" }} />
+              <div style={{ position: "absolute", top: -38, left: s.pop.left, width: s.pop.width, padding: "9px 10px 10px", background: s.pop.bg, color: s.pop.color, border: s.pop.border, fontFamily: FONT.hand, fontSize: 26, lineHeight: 1.12, textAlign: "center", wordBreak: "keep-all", transform: `rotate(${s.pop.rot}deg)`, boxShadow: "0 2px 3px rgba(0,0,0,.2)" }}>{s.pop.text}</div>
             </div>
           ))}
         </div>
-
-        {/* 안내 한 줄 */}
-        <div style={{ textAlign: "center", animation: `welcomeUp .5s ease-out ${T.hint}s both` }}>
-          <div style={{ fontFamily: FONT.disp, fontSize: 24, color: KONBINI.ink }}>すきなおかしをえらんでね!</div>
-          <div style={{ marginTop: 4, fontSize: 13, fontWeight: 700, letterSpacing: ".12em", color: "#6B7A83" }}>좋아하는 과자를 골라보세요!</div>
-          <div style={{ marginTop: 10, fontFamily: FONT.disp, fontSize: 22, color: KONBINI.green, animation: "floaty 1.1s ease-in-out infinite" }}>▼</div>
+        {/* 진열대 상판 + 앞판 */}
+        <div style={{ width: "min(1140px, 97%)", flexShrink: 0 }}>
+          <div style={{ height: 14, background: "linear-gradient(180deg, #FFFFFF, #E3E8E6)", boxShadow: "0 3px 0 #C5CDCA" }} />
+          <div style={{ height: 74, margin: "0 14px", background: KONBINI.green, borderTop: "14px solid #fff", boxShadow: `inset 0 5px 0 ${KONBINI.blue}` }} />
         </div>
       </div>
 
       {/* 바닥 타일 */}
-      <div style={{ position: "relative", zIndex: 2, height: 64, flexShrink: 0, background: "linear-gradient(180deg, #B9C3BF 0 8px, #DDE3E0 8px)", backgroundImage: "linear-gradient(180deg, #B9C3BF 0 8px, transparent 8px), linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(180deg, rgba(0,0,0,.06) 1px, transparent 1px)", backgroundSize: "100% 100%, 56px 56px, 56px 56px", boxShadow: "inset 0 10px 14px -8px rgba(0,0,0,.25)" }} />
+      <div style={{ position: "relative", zIndex: 2, height: 64, flexShrink: 0, backgroundColor: "#EEF1F0", backgroundImage: "linear-gradient(180deg, #B9C3BF 0 8px, transparent 8px), linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(180deg, rgba(0,0,0,.06) 1px, transparent 1px)", backgroundSize: "100% 100%, 56px 56px, 56px 56px", boxShadow: "inset 0 10px 14px -8px rgba(0,0,0,.25)" }} />
     </div>
   );
 }

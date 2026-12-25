@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { playChimeThenBgm } from "../../audio/sounds.js";
 import { KONBINI } from "../../theme/colors.js";
+import { StoreLogo } from "../../components/StoreLogo.jsx";
 import { ENTRANCE, BRICK, GLASS_REFLECT } from "./theme.js";
 import { Interior, StoreWindow, DoorPanel } from "./StoreWindow.jsx";
 
@@ -21,12 +22,8 @@ export default function Entrance({ onEnter, onChimeEnd }) {
     <div style={{ flexShrink: 0, position: "relative", zIndex: 2, boxShadow: "0 6px 14px rgba(0,0,0,.18)" }}>
       <div style={{ height: 16, ...BRICK }} />
       <div style={{ height: 34, background: KONBINI.green }} />
-      <div style={{ height: 112, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 16 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <div style={{ width: 60, height: 24, background: KONBINI.green, borderRadius: 3 }} />
-          <div style={{ width: 60, height: 24, background: KONBINI.blue, borderRadius: 3 }} />
-        </div>
-        <div style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 900, fontSize: "clamp(40px, 5.1vw, 66px)", color: ENTRANCE.navy, letterSpacing: "-.01em", lineHeight: 1 }}>おかしコンビニ</div>
+      <div style={{ height: 112, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <StoreLogo size="clamp(40px, 5.1vw, 66px)" />
       </div>
       <div style={{ height: 8, background: KONBINI.blue }} />
       <div style={{ height: 12, ...BRICK }} />
